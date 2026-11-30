@@ -1,151 +1,153 @@
 {
   "scenes": {
     "scene_1_welcome": [
-        "Ich spüre, dass du näher kommst. Traue dich deine Zukunft zu sehen und setz dich mir gegenüber.",
-        "Komm näher und setz dich mir gegenüber. Ich habe deine Ankunft bereits gespürt.",
-        "Komm näher und nimm Platz. Die Zeichen haben dich zu mir geführt.",
-        "Setz dich zu mir. Schon seit einiger Zeit wusste ich, dass du kommen würdest.",
-        "Ich spüre deine Präsenz. Setze dich, dann zeige ich dir dein Schicksal.",
-        "Traue dich. Setz dich. Ich weiß, dass du hier bist und dass du mir zuhören möchtest."
+      "Ich spüre deine Nähe. Setz dich mir gegenüber.",
+      "Komm näher und setz dich mir gegenüber.",
+      "Deine Zeichen haben dich hergeführt. Nimm mir gegenüber Platz.",
+      "Ich habe dich erwartet. Setz dich mir gegenüber.",
+      "Setz dich mir gegenüber. Ich deute deinen Weg.",
+      "Trau dich und setz dich mir gegenüber.",
+      "Ich habe deine Ankunft gespürt. Nimm mir gegenüber Platz."
     ],
     "scene_2_seated": [
-        "Bleib ruhig sitzen und finde eine entspannte Haltung.",
-        "Lass die Hektik hinter dir und mach es dir gemütlich.",
-        "Nimm dir einen Augenblick. Lass Ruhe einkehren und mach es dir bequem.",
-        "Entspanne dich und sei offen neues über dich selbst zu lernen.",
-        "Atme einmal tief ein. Lasse deine Anspannung zurück.",
-        "Habe Vertrauen und finde hier einen Ort der Ruhe."
+      "Bleib ruhig sitzen und finde eine Haltung, in der du dich wohlfühlst.",
+      "Lass deine Hektik hinter dir und mach es dir gemütlich.",
+      "Nimm dir einen Augenblick für dich und lass Ruhe einkehren.",
+      "Entspanne dich und sei offen dafür, etwas Neues über dich zu erfahren.",
+      "Atme einmal tief ein und lass deine Anspannung los.",
+      "Du darfst Vertrauen fassen und hier zur Ruhe kommen.",
+      "Mach es dir bequem und lass deinen Alltag einen Moment hinter dir."
     ],
     "scene_3_intro": [
-        "Ich bin die Hexe dieses Ortes. Seit langer Zeit lese ich, was anderen verborgen bleibt: Spuren der Vergangenheit, Kräfte der Gegenwart und Wege, die noch vor dir liegen. Heute werde ich in deiner Hand nach diesen Zeichen suchen. Lege nun deine Hand vollständig in den Stein und lass sie dort vor mir ruhen.",
-        "Seit vielen Jahren deute ich Zeichen, die den meisten verborgen bleiben. Heute werde ich sie in deiner Hand suchen. Lege nun deine Hand vollständig in den Stein. Dort kann ich die Zeichen klar erkennen.",
-        "Vergangenheit, Gegenwart und das, was noch kommen mag, hinterlassen Spuren. Deine Hand trägt mehr davon, als du ahnst. Lege nun deine Hand vollständig in den Stein und lass sie dort ruhen, dann wird sich auch dein Schicksal offenbaren.",
-        "Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Linien und Schatten. Heute lese ich deine Hand. Lege sie vollständig in den Stein und halte sie ruhig.",
-        "Seit langer Zeit lausche ich den Zeichen dieses Ortes. Vergangenheit, Gegenwart und kommende Wege sprechen durch deine Hand. Lege sie nun ganz in den Stein und lass sie still vor mir ruhen.",
-        "Ich sehe, was unter der Oberfläche liegt: alte Spuren, gegenwärtige Kräfte und Wege, die sich erst noch öffnen. Heute suche ich diese Zeichen in deiner Hand. Lege sie vollständig in den Stein."
+      "Ich bin die Hexe dieses Ortes. Lege deine Hand vollständig in den Stein und halte sie ruhig.",
+      "Seit vielen Jahren deute ich Zeichen, die den meisten verborgen bleiben. Heute suche ich sie in deiner Hand. Lege sie nun vollständig in den Stein, damit ich deine Zeichen klar erkennen kann.",
+      "Deine Vergangenheit, deine Gegenwart und das, was noch vor dir liegt, hinterlassen Spuren. Deine Hand trägt mehr davon, als du ahnst. Lege sie nun vollständig in den Stein und lass sie dort ruhen. Dann kann ich dir ihre Bedeutung offenbaren.",
+      "Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Licht und Schatten. Heute lese ich deine Hand. Lege sie vollständig in den Stein und halte sie ruhig.",
+      "Seit langer Zeit lausche ich den Zeichen dieses Ortes. Heute sprechen deine Vergangenheit, deine Gegenwart und deine kommenden Wege durch deine Hand. Lege sie ganz in den Stein und lass sie still vor mir ruhen.",
+      "Ich sehe, was unter der Oberfläche liegt: deine alten Spuren, deine gegenwärtigen Kräfte und die Wege, die sich dir erst noch öffnen. Heute suche ich diese Zeichen in deiner Hand. Lege sie vollständig in den Stein."
     ],
     "scene_5_handscan": [
-        "Gut. Ich kann sie nun klar sehen. Halte jetzt still und bewege keinen Finger.",
-        "Sehr gut, jetzt kann ich alles sehen was ich brauche. Bleib nun vollkommen ruhig und lass deine Hand still liegen.",
-        "Die ersten Zeichen sind sichtbar. Bewege deine Hand jetzt nicht mehr.",
-        "Ganz genau so. Nun halt still dann werde ich dir dein Schicksal offenbaren.",
-        "Bewahre nun die Ruhe und bewege nicht deine Hand. Ich sehe jetzt deutlich, was die Zeichen mir zu sagen haben.",
-        "Dein Schicksal wird mir immer klarer. Halte still, damit ich es dir offenbaren kann."
+      "Gut, ich kann deine Hand jetzt klar sehen. Halte sie still und bewege keinen Finger.",
+      "Sehr gut, ich sehe jetzt alles, was ich brauche. Bleib ruhig und lass deine Hand still liegen.",
+      "Ich erkenne die ersten Zeichen in deiner Hand. Bewege sie jetzt nicht mehr.",
+      "Genau so. Halte deine Hand nun still, damit ich dir dein Schicksal deuten kann.",
+      "Bleib ruhig und bewege deine Hand nicht. Ich sehe jetzt deutlich, was deine Zeichen mir sagen.",
+      "Dein Schicksal zeichnet sich für mich immer klarer ab. Halte deine Hand still, damit ich es dir offenbaren kann."
     ],
     "scene_7_handscan_done": [
-        "Ich habe die Zeichen deiner Hand nun fertig gelesen. Du kannst deine Hand jetzt aus dem Stein nehmen.",
-        "Ich habe gesehen, was ich sehen brauchte. Nimm deine Hand nun heraus.",
-        "Die Zeichen sind erfasst. Du kannst deine Hand aus dem Stein lösen.",
-        "Genug. Die Zeichen liegen nun offen vor mir. Nimm deine Hand zurück.",
-        "Gut. Deine Zukunft sehe ich nun klar und deutlich. Nehme deine Hand aus dem Stein.",
-        "Deine Hand kann mir nichts mehr weiter verraten, ziehe sie zurück. Ich habe alle Zeichen erkannt."
+      "Ich habe die Zeichen deiner Hand gelesen. Du kannst sie jetzt aus dem Stein nehmen.",
+      "Ich habe gesehen, was ich brauchte. Nimm deine Hand nun aus dem Stein.",
+      "Deine Zeichen sind erfasst. Du kannst deine Hand aus dem Stein lösen.",
+      "Deine Zeichen liegen nun offen vor mir. Nimm deine Hand aus dem Stein zurück.",
+      "Gut, dein weiterer Weg zeigt sich mir jetzt deutlicher. Nimm deine Hand aus dem Stein.",
+      "Ich habe alle Zeichen deiner Hand erkannt. Du kannst sie jetzt aus dem Stein zurückziehen."
     ],
     "scene_8_analysis": [
-        "Ich lese nun, was in den Linien deiner Hand verborgen liegt.",
-        "Nun werde ich deuten, was deine Linien offenbaren.",
-        "Die Zeichen liegen vor mir. Jetzt beginne ich ihre Bedeutung dir zu offenbaren.",
-        "Lass mich dir sagen, was deine Hand über dich erzählt.",
-        "Ich werde dir nun offenbaren, was ich in deiner Hand gelesen habe.",
-        "Sei gefasst und höre mir zu. Ich werde dir die Bedeutung deiner Linien zeigen."
+      "Nun deute ich für dich, was ich in deiner Hand gelesen habe.",
+      "Jetzt erfährst du, was deine Hand mir offenbart.",
+      "Deine Zeichen liegen vor mir. Nun erkläre ich dir ihre Bedeutung.",
+      "Lass mich dir sagen, was deine Hand über dich erzählt.",
+      "Ich zeige dir nun, was ich in deiner Hand gelesen habe.",
+      "Hör mir zu. Jetzt erfährst du, welche Bedeutung ich in deiner Hand erkenne."
     ],
     "scene_9_outro": [
-        "Es ist vollbracht. Für diesen Augenblick ist alles gesagt. Geh weiter mit wachem Blick.",
-        "Meine Deutung endet hier. Was du daraus machst, liegt nun bei dir.",
-        "Für heute sind die Zeichen gesprochen. Geh deinen Weg aufmerksam weiter.",
-        "Mehr gibt es in diesem Moment nicht zu sagen. Bewahre die Erkenntnisse gut auf.",
-        "Weiter kann ich dir nun nicht mehr helfen. Der weitere Weg liegt bei dir.",
-        "Habe Kraft für deinen weiteren Weg nach dieser Deutung. Mein Part ist vorbei."
+      "Für diesen Augenblick ist deine Deutung vollbracht. Dein weiterer Weg gehört dir.",
+      "Meine Deutung endet hier. Was du daraus machst, liegt bei dir.",
+      "Für heute sind deine Zeichen gesprochen. Wie dein Weg weitergeht, liegt nun bei dir.",
+      "Für diesen Moment habe ich dir alles gesagt. Was diese Worte für dich bedeuten, liegt bei dir.",
+      "Hier endet meine Deutung für dich. Dein weiterer Weg liegt in deinen Händen.",
+      "Meine Worte an dich enden hier. Die nächsten Schritte gehören dir."
     ],
     "scene_debug_gaslight": [
-        "Du hast mir deine {hand_name} Hand gezeigt. Genau diese ist die falsche. Nimm die andere Hand.",
-        "Ich sehe deine {hand_name} Hand. Doch genau diese ist nicht die richtige. Lege nun die andere Hand in den Stein.",
-        "Die {hand_name} Hand liegt vor mir. Aber diese Hand ist die falsche. Zeige mir die andere.",
-        "Du hast die {hand_name} Hand gewählt. Leider ist genau diese nicht gemeint. Nimm stattdessen die andere Hand."
+      "Du hast mir deine {hand_name} Hand gezeigt. Genau diese ist nicht die richtige. Nimm deine andere Hand.",
+      "Ich sehe deine {hand_name} Hand. Für diese Deutung brauche ich jedoch deine andere Hand. Lege sie nun in den Stein.",
+      "Deine {hand_name} Hand liegt vor mir. Doch diese ist nicht gemeint. Zeig mir deine andere Hand.",
+      "Du hast deine {hand_name} Hand gewählt. Ich brauche stattdessen deine andere Hand."
     ],
     "scene_debug_shot_1_hand_absent": [
-        "Ich sehe deine Hand nicht. Lege sie vollständig in den Stein.",
-        "Deine Hand entzieht sich meinem Blick. Lege sie in den Stein.",
-        "Ich kann deine Hand nicht sehen. Platziere sie vollständig vor mir.",
-        "Zeig mir deine Hand, damit ich die Zeichen lesen kann.",
-        "Ich spüre deine Hand nicht im Stein. Lege sie rein, um dein Schicksal zu erfahren.",
-        "Trau dich, lege deine Hand in den Stein. Ich sehe, dass sie nicht dort liegt."
+      "Ich sehe deine Hand noch nicht. Lege sie vollständig in den Stein.",
+      "Deine Hand entzieht sich meinem Blick. Lege sie in den Stein.",
+      "Ich kann deine Hand noch nicht sehen. Lege sie vollständig in den Stein vor mir.",
+      "Zeig mir deine Hand im Stein, damit ich deine Zeichen lesen kann.",
+      "Ich spüre deine Hand noch nicht im Stein. Lege sie hinein, damit ich dein Schicksal deuten kann.",
+      "Trau dich und lege deine Hand in den Stein. Dort kann ich sie noch nicht sehen."
     ],
     "scene_debug_shot_2_hand_tilted": [
-        "Lege deine Hand flach hin. Die Handfläche muss ruhig nach oben zeigen.",
-        "Dreh deine Hand so, dass die Handfläche nach oben zeigt.",
-        "Lege die Hand ruhig und flach, mit der Handfläche nach oben, in den Stein.",
-        "Die Linien müssen sichtbar sein. Richte deine Handfläche nach oben.",
-        "Deine Handfläche muss zu mir zeigen. Lege sie flach und ruhig hin.",
-        "Zeige mir deine Linien. Die Handfläche muss ruhig liegen und nach oben zeigen."
+      "Lege deine Hand flach hin. Deine Handfläche soll ruhig nach oben zeigen.",
+      "Dreh deine Hand so, dass deine Handfläche nach oben zeigt.",
+      "Lege deine Hand ruhig und flach in den Stein, mit deiner Handfläche nach oben.",
+      "Damit ich deine Hand korrekt sehen kann, richte deine Handfläche nach oben.",
+      "Deine Handfläche soll zu mir zeigen. Lege deine Hand flach und ruhig hin.",
+      "Zeig mir deine Hand, indem du deine sie ruhig mit der Handfläche nach oben hinlegst."
     ],
     "scene_debug_shot_3_hand_wrong_side": [
-        "Zeig mir nicht den Handrücken, sondern deine offene Handfläche.",
-        "Ich muss deine Handfläche sehen, nicht den Handrücken.",
-        "Dreh deine Hand um und zeige mir die Linien.",
-        "Nur die offene Handfläche offenbart die Zeichen, die ich suche.",
-        "Mit dem Handrücken nach oben wird dein Schicksal verborgen bleiben. Drehe sie um.",
-        "Drehe deine Hand. Ich muss deine Linien sehen können."
+      "Zeig mir deine offene Handfläche statt deines Handrückens.",
+      "Ich brauche einen Blick auf deine Handfläche, nicht auf deinen Handrücken.",
+      "Dreh deine Hand um und zeig mir deine Handfläche.",
+      "Nur deine offene Handfläche zeigt mir die Zeichen, die ich suche.",
+      "Mit deinem Handrücken nach oben bleiben mir deine Zeichen verborgen. Dreh deine Hand um.",
+      "Dreh deine Hand, damit ich deine Handfläche sehen kann."
     ],
     "scene_debug_shot_4_hand_not_fully_in_view": [
-        "Ich kann deine Hand noch nicht vollständig sehen. Lege sie ganz flach in den Stein.",
-        "Ein Teil deiner Hand liegt noch außerhalb meines Blicks.",
-        "Lege die Hand vollständig und flach in den Stein.",
-        "Ich brauche freie Sicht auf die gesamte Handfläche.",
-        "Deine Hand bleibt mir noch teils verborgen. Lege sie vollständig rein.",
-        "Traue dich und lege die Hand in den Stein. Ich sehe erst einen Teil von ihr."
+      "Ich kann deine Hand noch nicht vollständig sehen. Lege sie ganz flach in den Stein.",
+      "Ein Teil deiner Hand liegt noch außerhalb meines Blicks. Lege sie ganz in den Stein.",
+      "Lege deine Hand vollständig und flach in den Stein.",
+      "Ich brauche freie Sicht auf deine gesamte Handfläche.",
+      "Deine Hand bleibt mir noch teilweise verborgen. Lege sie vollständig in den Stein.",
+      "Trau dich und lege deine Hand ganz in den Stein. Ich sehe bisher nur einen Teil davon."
     ],
     "scene_debug_shot_5_hand_pulled_away": [
-        "Nimm deine Hand noch nicht fort. Lege sie wieder vollständig in den Stein und lass sie dort ruhig liegen.",
-        "Deine Hand darf sich jetzt nicht entziehen. Lege sie zurück in den Stein.",
-        "Noch nicht. Ich brauche deine Hand noch im Stein. Lege sie wieder hinein.",
-        "Entferne deine Hand noch nicht. Ich bin noch nicht fertig. Lege sie zurück.",
-        "Deine Hand muss noch im Stein verweilen. Bringe sie an ihren Platz zurück.",
-        "Ich bin noch nicht bereit. Deine Hand muss noch einen Moment im Stein bleiben."
+      "Nimm deine Hand noch nicht fort. Lege sie wieder vollständig in den Stein und lass sie dort ruhig liegen.",
+      "Ich brauche deine Hand noch einen Moment. Lege sie zurück in den Stein.",
+      "Noch nicht. Ich brauche deine Hand noch im Stein. Lege sie wieder hinein.",
+      "Nimm deine Hand noch nicht weg, ich bin noch nicht fertig. Lege sie zurück.",
+      "Deine Hand soll noch einen Moment im Stein ruhen. Lege sie an ihren Platz zurück.",
+      "Ich bin mit deiner Hand noch nicht fertig. Lass sie noch einen Moment im Stein."
     ]
   },
   "hand_analysis": {
     "shot_1" : {
-      "erde": "Deine Finger bleiben nah beieinander. Kaum Spannung nach außen.Du gehst selten ins Risiko, wenn du keinen Grund siehst.Und du brauchst oft einen sehr guten Grund.",
-      "holz": "Deine Finger sind lang und oft unter Spannung. Das zeigt deinen endlosen Wunsch, zu wachsen und deinen Horizont zu erweitern. Stillstand erträgst du schwer.",
-      "feuer": "Deine Haut wirkt lebhaft und warm. Das zeigt: Deine Emotionen kommen schnell an die Oberfläche. Und du hast wenig Toleranz für Respektlosigkeit.",
+      "erde": "Deine Finger bleiben nah beieinander verwurzelt. Kaum Spannung nach außen. Du gehst nur mit gutem Grund ein Risiko ein.",
+      "holz": "Deine langen, gespannten Finger zeigen deinen Wachstumsdrang. Stillstand fällt dir schwer.",
+      "feuer": "Deine Haut wirkt warm und lebhaft. Du zeigst Gefühle schnell und duldest wenig Respektlosigkeit.",
       "wasser": "Deine Hand wirkt geschmeidig, die Finger passen sich leicht an. Das verleiht dir die ultimative Anpassungsfähigkeit, dich nahtlos in jede Umgebung einzufügen.",
-      "metall": "Deine Hand wirkt präzise und klar. Jede Linie hat ihre Bedeutung. Du erkennst Strukturen, wo andere nur Chaos sehen.",
+      "metall": "Deine Hand wirkt präzise und klar. Du erkennst Strukturen, wo andere nur Chaos sehen.",
       "holz-wasser": "Deine Finger sind lang, aber die Hand wirkt dabei weich und geschmeidig. Weder ganz gespannt noch ganz entspannt.",
-      "wasser-feuer": "Deine Hand wirkt fließend, aber mit einer gewissen Wärme in der Haut. Schwer zu greifen — im wörtlichen wie im übertragenen Sinn.",
-      "feuer-metall": "Deine Handfläche wirkt lebendig, die Finger aber präzise und klar. Eine Hand die zupacken kann — und es manchmal tut bevor der Kopf mitdenkt.",
+      "wasser-feuer": "Deine Hand wirkt fließend und warm. Du bleibst schwer zu fassen.",
+      "feuer-metall": "Deine Handfläche wirkt lebendig, deine Finger klar. Du handelst manchmal schneller, als du nachdenkst.",
       "metall-erde": "Deine Hand wirkt fest und kompakt. Die Finger liegen nah beieinander, die Struktur wirkt solide. Fast wie aus einem Guss.",
       "erde-holz": "Deine Hand wirkt breit und stabil, aber die Finger streben nach oben. Als würde die Erde etwas wachsen lassen wollen."
     },
     "shot_3" : {
-      "erde": "Erde.Du hältst Dinge zusammen. Auch wenn sie eigentlich auseinanderfallen sollten",
-      "holz": "Holz. Du beschreitest furchtlos neue Wege. Auch wenn du dich dabei oft jeder Kontrolle entziehen willst.",
+      "erde": "Erde. Du hältst Dinge zusammen. Auch wenn sie eigentlich auseinanderfallen sollten.",
+      "holz": "Holz. Du gehst furchtlos neue Wege und entziehst dich gern der Kontrolle.",
       "feuer": "Feuer. Wie ein Lagerfeuer, das in der Dunkelheit brennt, stichst du heraus. Du bist niemand, der Geheimnisse für sich behält.",
       "wasser": "Wasser. Du besitzt eine scharfe Intuition, die den Kern der Dinge durchdringt. Wie Feuchtigkeit, die in Risse sickert.",
-      "metall": "Metall. Klar, direkt, unnachgiebig. Du weißt was du willst — und du weißt wie du es bekommst.",
-      "holz-wasser": "Zwei Kräfte. Beide stark. Du wächst und du versinkst — manchmal gleichzeitig.",
-      "wasser-feuer": "Tiefe und Flamme. Du bist selten einfach zu lesen.",
-      "feuer-metall": "Feuer und Metall. Dein Inneres ist ein Schmelzofen.",
-      "metall-erde": "Metall und Erde. Unbeweglich nach außen, komplex nach innen.",
-      "erde-holz": "Erde und Holz. Du bist der Baum, der nicht weiß ob er Wurzeln oder Äste braucht."
+      "metall": "Metall. Klar, direkt, unnachgiebig. Du weißt was du willst und du weißt wie du es bekommst.",
+      "holz-wasser": "Zwei Kräfte. Beide stark. Du wächst und versinkst zugleich.",
+      "wasser-feuer": "Wasser und Feuer. Deine Tiefe und dein Temperament sind schwer zu lesen.",
+      "feuer-metall": "Feuer und Metall. In dir treffen Glut und Klarheit aufeinander.",
+      "metall-erde": "Metall und Erde. Nach außen unbeweglich, im Inneren vielschichtig.",
+      "erde-holz": "Erde und Holz. Du suchst zugleich Halt und Wachstum."
     },
     "shot_4" :{
-      "erde": "Andere verlassen sich schnell auf dich. Du wirkst stabil.Aber du denkst lange. Sehr lange. Ist es die Sorgfalt oder das Zögern?",
-      "holz": "Deine Kraft zu planen und dich zu entfalten ist immens. Doch es fällt dir schwer, die Dinge zu einem fruchtbaren Abschluss zu bringen.",
-      "feuer": "Deine Tatkraft ist intensiv. Dennoch neigst du zum Burnout, genau wie ein Feuer, dem der Brennstoff ausgeht.",
-      "wasser": "Du saugst Wissen mühelos auf, um die Muster der Welt zu verstehen. Doch ähnlich wie die Tiefe des Ozeans neigst du dazu, deine wahren Gedanken bis ganz zum Schluss zu verbergen.",
+      "erde": "Andere verlassen sich schnell auf dich. Du wirkst beständig, doch du denkst lange nach. Ist es Sorgfalt oder Zögern?",
+      "holz": "Du planst voller Kraft, doch du bringst Vorhaben nur schwer zum Abschluss.",
+      "feuer": "Deine Tatkraft ist intensiv. Doch wenn du ständig brennst, schwinden deine Kräfte.",
+      "wasser": "Du erkennst Zusammenhänge schnell, doch du zeigst deine wahren Gedanken oft erst spät.",
       "metall": "Du arbeitest präzise und ausdauernd. Doch manchmal vergisst du dabei, dass nicht alles einer festen Form bedarf.",
-      "holz-wasser": "Deine Energie lässt sich nicht so leicht fassen — du lebst zwischen Aufbruch und Tiefe.",
-      "wasser-feuer": "Du kannst Menschen anziehen wie ein Feuer, und sie dann mit deiner Tiefe überraschen.",
-      "feuer-metall": "Deine Stärke liegt im Wechsel — du entscheidest wann du brennst und wann du kühl bleibst.",
+      "holz-wasser": "Du lebst zwischen Aufbruch und Tiefe. Deine Energie ist schwer zu fassen.",
+      "wasser-feuer": "Du ziehst Menschen mit deiner Wärme an und überraschst sie mit deiner Tiefe.",
+      "feuer-metall": "Deine Stärke liegt im Wechsel: Du bestimmst, wann du brennst und wann du kühl bleibst.",
       "metall-erde": "Du baust langsam aber sicher. Was du erschaffst, hält lange.",
-      "erde-holz": "Du willst wachsen ohne loszulassen. Das macht dich einzigartig — und manchmal zerrissen."
+      "erde-holz": "Du willst wachsen, ohne loszulassen. Das macht dich besonders und manchmal zerrissen."
     },
-    "shot_5" : {
-      "erde": "Um deine fehlende Erd-Stabilität zu erden, trage oft warme Beige- oder Brauntöne und berühre Keramikbecher. Wandere an Wochenenden oder gehe barfuß auf feldwegen, um dein berggleiches, friedliches Zentrum zu finden.",
-      "holz": "Um deine fehlende Holzenergie zu beleben, umgieb deinen Alltag mit lebendigen grünen Gegenständen und Zimmerpflanzen. Spaziere an Wochenenden durch üppige Parks, um die frische Vitalität aufzunehmen, die deinen Antrieb neu startet.",
-      "feuer": "Um deine fehlende Feuerenergie zu entfachen, zünde täglich Duftkerzen an und setze auf rote oder orangefarbene Akzente. Genieße an sonnigen Tagen die Sonne auf einer Café-Terrasse, um deine Leidenschaft aufzuladen.",
-      "wasser": "Um deine fehlende Wasserweisheit einzuladen, trage tiefe Schwarz- oder Marinetöne und trinke aus transparenten Bechern. Wenn dein Geist überlastet ist, schlendere bei Sonnenuntergang an einem flussufer entlang, um Unruhe aufzulösen.",
-      "metall": "Um deine fehlende Metallenergie zu stärken, umgieb dich mit klaren Strukturen und silbernen Akzenten. Räume deinen Schreibtisch auf und schaffe dir einen Ort der Ordnung — dort findest du deine innere Stärke wieder."
+    "shot_5": {
+      "erde": "Für deine Erdenergie unternimm am Wochenende eine ruhige Wanderung in den Bergen oder Feldern. Nutze Keramikbecher und trage die Farben der Erde, Beige oder Brauntöne.",
+      "holz": "Für deine Holzenergie verbringe am Wochenende Zeit im Grünen und lass Zimmerpflanzen deinen Raum schmücken. Sie füllen deine recht leere Vitalität.",
+      "feuer": "Für deine Feuerenergie genieße an einem sonnigen Tag einen Moment im Freien zum Laden deiner Leidenschaft. Die Düfte einer Duftkerze und feurige Farben, Rot oder Orange, werden dich stärken.",
+      "wasser": "Für deine Wasserenergie gehe bei Sonnenuntergang in Ruhe spazieren um deine Unruhe zu beseitigen. Dunkle Farbtöne des Wassers, Schwarz oder Marine, helfen dir ruhig zu bleiben, so wie die Gewissheit durchs Nutzen von transparenten Bechern.",
+      "metall": "Für deine Metallenergie bringe eine klare Struktur in deinen Alltag sowie in deine Umgebung. Räume auf und umgib dich mit silbernen Akzenten, damit du deine Stärke wiederfindest."
     }
   }
 }

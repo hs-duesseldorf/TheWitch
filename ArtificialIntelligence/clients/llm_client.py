@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import re
 import time
@@ -179,18 +180,48 @@ class LLMClient:
         return [{"role": "user", "content": prompt}]
 
     def _request_args(self, prompt: str, *, stream: bool) -> dict:
+        # Read the environment already loaded by the AI application.
+        # Defaults intentionally preserve the original client's settings.
+        specs = (
+            ("temperature", "WITCH_LLM_TEMPERATURE", float, "0.6"),
+            ("top_p", "WITCH_LLM_TOP_P", float, "0.8"),
+            ("repeat_penalty", "WITCH_LLM_REPEAT_PENALTY", float, "1.12"),
+            ("num_predict", "WITCH_LLM_MAX_TOKENS", int, str(NUM_PREDICT)),
+            # Optional: omit these unless explicitly configured, so that the
+            # model/server keeps its existing defaults for these parameters.
+            ("top_k", "WITCH_LLM_TOP_K", int, None),
+            ("seed", "WITCH_LLM_SEED", int, None),
+        )
+        options: dict[str, float | int] = {"num_ctx": self._num_ctx()}
+        for option_name, env_name, converter, default in specs:
+            raw = os.getenv(env_name, default)
+            if raw is None or (default is None and not raw.strip()):
+                continue
+            try:
+                value = converter(raw)
+            except (ValueError, TypeError) as exc:
+                expected = "Ganzzahl" if converter is int else "Zahl mit Dezimalpunkt"
+                raise ValueError(
+                    f"{env_name}={raw!r}: Erwartet wird eine {expected}."
+                ) from exc
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"{env_name} muss eine endliche Zahl sein.")
+            options[option_name] = value
+
+        if options["temperature"] < 0:
+            raise ValueError("WITCH_LLM_TEMPERATURE darf nicht negativ sein.")
+        if not 0 <= options["top_p"] <= 1:
+            raise ValueError("WITCH_LLM_TOP_P muss zwischen 0 und 1 liegen.")
+        if options["repeat_penalty"] < 0:
+            raise ValueError("WITCH_LLM_REPEAT_PENALTY darf nicht negativ sein.")
+
+        logger.info("LLM generation options: %s", options)
         return {
             "model": self.model,
             "messages": self._messages(prompt),
             "stream": stream,
             "think": False,
-            "options": {
-                "temperature": 0.6,
-                "top_p": 0.8,
-                "repeat_penalty": 1.12,
-                "num_ctx": self._num_ctx(),
-                "num_predict": NUM_PREDICT,
-            },
+            "options": options,
         }
 
     def _num_ctx(self) -> int:
