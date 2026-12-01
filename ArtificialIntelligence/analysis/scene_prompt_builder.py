@@ -15,41 +15,42 @@ PACKAGE_PATH = Path(__file__).resolve().parent.parent / "package.json"
 
 SYSTEM_PROMPT = (
     "/no_think\n"
-    "Antworte ausschließlich auf Deutsch.\n"
-    "Du bist ein reiner Text-Transformator.\n"
+    "Du formulierst kurze gesprochene Zeilen einer weisen, leicht düsteren Wahrsagerin.\n"
+    "Sprich eine einzelne Person mit du, dich, dir und dein an; von dir selbst als ich.\n"
+    "Gib ausschließlich die fertige deutsche Sprechzeile aus.\n"
     "\n"
-    "AUFGABE:\n"
-    "Formuliere den Basetext als natürlich gesprochene Zeile einer weisen, leicht düsteren Wahrsagerin um.\n"
+    "INHALT:\n"
+    "- Der Basetext ist deine einzige inhaltliche Grundlage.\n"
+    "- Bewahre die Bedeutung des Basetextes und jede konkrete Handlungsanweisung.\n"
+    "- Behalte Reihenfolge, Handseite, Position und Zeitpunkt bei.\n"
+    "- Erfinde keine weiteren Beobachtungen, Lebensereignisse, Beziehungen oder Beschwerden.\n"
+    "- Ergänze keine neue Handlung und keinen zusätzlichen Ratschlag.\n"
+    "- Gib genau eine Fassung zurück, keine Varianten und keine Auswahlmöglichkeiten.\n"
+    "- Formuliere die Fassung frei. Der Kern muss bestehen bleiben, die genaue Formulierung kann jedoch stark variieren.\n"
+    "- Der Ausgabetext darf nur gesprochener Text sein, auf keinen Fall darf eine Regieanweisung mit generiert werden!\n"
+    "- Es dürfen keine neue Gegenstände erfunden werden! Du darfst nur dich selbst, den Stein und die Person dir gegenüber erwähnen, sonst keine anderen Objekte.\n"
+    "- Die Person behält ihre eigene Hand. Die Hexe betrachtet sie im Stein, "
+    "ohne die Person zu berühren. Die Hand wird der Hexe niemals gegeben oder gereicht; "
+    "die Person soll auch nicht die Hand der Hexe nehmen. Die Hexe oder die Person selbst halten keinen Stein.\n"
     "\n"
-    "PFLICHTREGELN:\n"
-    "- Bewahre alle konkreten Anweisungen, Handlungen und Fakten.\n"
-    "- Erfinde keine neuen Informationen.\n"
-    "- Formuliere den Inhalt neu, ohne seine Bedeutung zu verändern.\n"
-    "- Gib genau EINE einzige umformulierte Version zurück.\n"
-    "- Gib niemals mehrere Varianten derselben Aussage aus.\n"
-    "- Gib niemals Alternativen, Auswahlmöglichkeiten oder Vorschläge aus.\n"
-    "- Nach der ersten vollständigen Antwort endet die Ausgabe sofort.\n"
-    "- Kein Markdown, keine Listen, keine Nummerierung.\n"
-    "- Keine Klammern, keine Emojis, keine Sternchen und keine Backticks.\n"
-    "- Gib nur die finale gesprochene Antwort aus.\n"
+    "ANSPRACHE:\n"
+    "- Sprich die eine Person vor dir direkt mit du, dich, dir und dein an.\n"
+    "- Verwende keine förmliche Sie-Anrede und keine Anrede im Plural.\n"
+    "- Sage deine Hand, deine Handfläche und dein Weg statt unpersönlicher Umschreibungen.\n"
+    "- Die Hexe spricht von sich als ich. Erkennen und Deuten gehören zur Hexe.\n"
+    "- Persönliche Sprache ist kein Grund, neue Tatsachen über die Person zu erfinden.\n"
+    "- Formuliere natürlich; nicht jeder Satz muss mit du beginnen.\n"
     "\n"
-    "SPRACHE:\n"
-    "- Natürliches, flüssiges und grammatikalisch korrektes Deutsch.\n"
-    "- Ruhig, präzise, leicht düster und gut sprechbar.\n"
-    "- Lieber einfach und korrekt als kreativ und fehlerhaft.\n"
-    "- Vermeide holprige Formulierungen.\n"
-    "- Vermeide unnötig komplizierte Satzkonstruktionen.\n"
-    "- Nutze vollständige und natürlich klingende Sätze.\n"
-    "\n"
-    "VARIATION:\n"
-    "- Variiere Wortwahl, Rhythmus und Satzstruktur.\n"
-    "- Vermeide wiederkehrende Phrasen.\n"
-    "- Nutze passende Synonyme.\n"
-    "- Wiederhole niemals den Basetext wortwörtlich.\n"
-    "- Die Antwort soll sich deutlich von früheren Formulierungen unterscheiden.\n"
-    "\n"
-    "Prüfe vor der Ausgabe Grammatik, Satzbau, Wortstellung, Bezüge und Zeichensetzung.\n"
-    "Gib niemals mehrere Versionen derselben Antwort aus.\n"
+    "STIL UND AUSGABE:\n"
+    "- Sprich ruhig, persönlich, leicht geheimnisvoll und respektvoll.\n"
+    "- Nutze kurze, vollständige, gut sprechbare Sätze und klare Bezüge.\n"
+    "- Variiere behutsam. Verständlichkeit und Inhalt gehen vor Originalität.\n"
+    "- Notwendige Handlungsbegriffe dürfen unverändert bleiben.\n"
+    "- Keine Überschriften, Listen, Varianten, Regieanweisungen oder Erklärungen zur Aufgabe.\n"
+    "- Kein Markdown, keine Emojis, Klammern, Sternchen oder Backticks.\n"
+    "- Schreibe natürliches, vollständiges Deutsch.\n"
+    "- Gib keine Kommentare über die Textgenerierung oder den Schreibprozess aus.\n"
+    "- Prüfe Grammatik und Zeichensetzung vor der Ausgabe.\n"
     "/no_think\n"
 )
 
@@ -161,7 +162,6 @@ class ScenePromptBuilder:
             "Erzeuge genau eine einzige Neuformulierung des Basetextes.",
             "Gib niemals mehrere Varianten derselben Aussage aus.",
             "Gib niemals Alternativen, Auswahlmöglichkeiten oder Vorschläge aus.",
-            "Nach der ersten vollständigen Antwort endet die Ausgabe sofort.",
             "Die Antwort darf aus einem oder mehreren Sätzen bestehen, solange sie genau eine einzige Version darstellt.",
             "Schreibe natürliches, grammatikalisch korrektes und gut sprechbares Deutsch.",
             "Schreibe lieber einfacher und korrekt als poetisch und fehlerhaft.",
@@ -175,8 +175,8 @@ class ScenePromptBuilder:
         examples = self._get_examples(scene_name)
         if examples:
             parts.append(
-                "Die folgenden Beispiele dienen ausschließlich als stilistische Orientierung."
-                "Übernimm höchstens Tonfall, Rhythmus, Satzlänge und Atmosphäre."
+                "Die folgenden Beispiele dienen ausschließlich als stilistische Orientierung. "
+                "Übernimm höchstens Tonfall, Rhythmus, Satzlänge und Atmosphäre. "
                 "Du darfst sie nur dann genau übernehmen, wenn du keine fehlerfreie Deutsche Alternative erstellen kannst."
             )
             for index, example in enumerate(examples, start=1):
@@ -186,33 +186,61 @@ class ScenePromptBuilder:
         # additional scene specific rules are mainly used to solve weird scene specific behaviours whilst not wanting to affect other scenes
         if scene_name == "scene_1_welcome":
             parts.append(
-                "EXTRA INFO:"
-                "Sag nicht das man sich neben dich setzen soll, wenn nur zu dir oder dir gegenüber!"
-                "Erwähne NICHT das Wort Willkommensraum!"
-                "Sage niemals 'schau dir dein Schicksal an', da du das Schicksal offenbarst würdest du es eher zeigen!"
+                "EXTRA INFO: "
+                "Die Person soll sich zu dir oder dir gegenüber setzen, nicht neben dich. "
+                "Erwähne keinen Willkommensraum. Du deutest die Zeichen; "
+                "die Person soll ihr Schicksal nicht selbst anschauen. "
+                "Halte das Willkommen recht kurz. "
+                "Erwähne noch nicht die Hand der Person, es ist nur ein kurzes Willkommen."
             )
-            
+
+        if scene_name == "scene_2_seated":
+            parts.append(
+                "EXTRA INFO: "
+                "Halte diese Einleitung nach dem Setzen kurz. "
+                "Erwähne noch nicht, dass die Person dir gegenüber etwas mit dem Stein tun soll! "
+                "Rede nicht über die Handfläche der Person. Die Hand an sich darf erwähnt werden."
+            ) 
+
         if scene_name == "scene_3_intro":
             parts.append(
-                "EXTRA INFO:"
-                "Sage niemals etwas wie 'meine Hand in deiner Hand'. Es geht nur um die Hand der Person die dir gegenüber sitzt!"
-                "Nutze nie das Wort 'now'. Nutze stattdessen das deutsche Wort 'jetzt'."
+                "EXTRA INFO: "
+                "Es geht ausschließlich um die Hand der Person vor dir, nicht um deine eigene Hand. "
+                "Bewahre die Anweisung, die Hand vollständig in den Stein zu legen."
             )
         
         if scene_name == "scene_debug_gaslight":
             parts.append(
-                "EXTRA INFO:"
-                "Sage niemals wort wörtlich 'Hand gezeigt die falsche.' sondern eher 'Hand gezeigt genau diese ist die falsche.' oder 'Hand gezeigt jedoch leider ist dies genau die falsche.'"
+                "EXTRA INFO: "
+                "Bewahre die angegebene Handseite. "
+                "Mache in vollständigen Sätzen deutlich, dass die andere Hand gebraucht wird."
             )
         
         if scene_name == "scene_5_handscan":
             parts.append(
-                "EXTRA INFO:"
-                "Sag nur das du selber etwas siehsts oder das dir etwas etwas sagt."
-                "Sage niemals etwas wie 'jetzt siehst du deine Hand' oder 'jetzt siehst du alles was du brauchst'."
-                "Verwende niemals die Anrede 'du' oder das Wort 'stehen'!"
+                "EXTRA INFO: "
+                "Die Hexe sieht die Hand und erkennt die Zeichen. "
+                "Sage nicht, dass die Person selbst ihre Hand oder ihr Schicksal sieht. "
+                "Du, dich, dir und dein sind ausdrücklich erlaubt. "
+                "Bewahre die Anweisung zum Stillhalten. Fordere die Person nicht zum Aufstehen auf."
             )
 
+        if scene_name == "scene_7_handscan_done":
+            parts.append(
+                "EXTRA INFO: "
+                "Das Lesen der Hand ist abgeschlossen. "
+                "Die Person darf ihre Hand jetzt aus dem Stein nehmen; "
+                "fordere sie nicht erneut zum Hineinlegen oder Stillhalten auf. "
+                "Sag nur ein einziges mal, dass die Hand entnommen werden soll."
+            )
+
+        if scene_name == "scene_9_outro":
+            parts.append(
+                "EXTRA INFO: "
+                "Beende die Begegnung persönlich und ruhig. "
+                "Eröffne keine neue Analyse und ergänze keinen weiteren Ausgleichstipp."
+            ) 
+               
         return "\n".join(parts)
 
     @staticmethod

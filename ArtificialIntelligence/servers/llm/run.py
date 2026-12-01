@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 SERVER_DIR = Path(__file__).resolve().parent
 ROOT = SERVER_DIR.parents[2]
-OLLAMA_BIND_HOST = "0.0.0.0"
+OLLAMA_BIND_HOST = "127.0.0.1"
 OLLAMA_KEEP_ALIVE = "24h"
 OLLAMA_NUM_PARALLEL = "1"
 OLLAMA_FLASH_ATTENTION = "1"
