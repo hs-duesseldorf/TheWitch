@@ -24,6 +24,11 @@ flowchart LR
 
 ## Quick Start
 
+## 0. Preface
+
+If you are using a 2 PC set up, which does not use a server, you may skip ahead to step 6.
+Steps 1 through 5 explain steps to set up the server environment and how to connect to it.
+
 ## 1. Install Requirements (once)
 
 ```bash
@@ -95,9 +100,26 @@ This starts:
 
 These stay running inside tmux for everyone.
 
-## 6. Run Local Services
+## 6. Run LLM and TTS on second PC
 
-On your own computer, only run:
+Turn on the second PC and log in (password is "witch"). Afterwards, everything is controllable from the main PC.
+
+Open PowerShell and run the following command to connect to the second PC:
+```bash
+ssh thewitch@10.50.10.82
+```
+Note that the IP Adress might change and is only the current one. Replace the IP address if necessary with the correct one of the second PC.
+
+Afterwards, start the LLM and TTS with the following command:
+```bash
+./witch-compose llm tts
+```
+Wait until the command line is not moving anymore so that the services are fully up and running.
+
+
+## 7. Run Local Services
+
+On the main PC, run:
 
 ### Mac/Linux
 
@@ -116,7 +138,7 @@ This starts:
 - `ai` → orchestration/state machine
 - `ip` → camera + hand tracking
 
-## 7. `.env` Port Setup
+## 8. `.env` Port Setup
 
 ```dotenv
 # Other ports
@@ -132,7 +154,7 @@ WITCH_LLM_PORT=10032
 WITCH_TTS_PORT=10033
 ```
 
-## 8. Webcam
+## 9. Webcam
 
 In `.env`:
 
@@ -143,7 +165,7 @@ WITCH_CAMERA_SOURCE=0
 - `0` → integrated webcam
 - `1` → USB webcam
 
-## 9. Unreal Engine Connection
+## 10. Unreal Engine Connection
 
 Audio goes to VB-Cable which Unreal can capture as input.
 
