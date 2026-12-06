@@ -22,9 +22,10 @@ jobs:
 
       - name: Install system libraries
         run: |
-          # mediapipe needs EGL/GLES, sounddevice needs PortAudio
+          # mediapipe needs EGL/GLES. No PortAudio on purpose: without a sound server Pa_Initialize
+          # fails and breaks the mediapipe import, a missing library is caught by mediapipe and the AI audio player
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgles2 libportaudio2
+          sudo apt-get install -y libegl1 libgles2
 
       - name: Build virtual environments
         run: |
