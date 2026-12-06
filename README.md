@@ -102,6 +102,8 @@ These stay running inside tmux for everyone.
 
 ## 6. Run LLM and TTS on second PC
 
+First, make sure that both PCs have their right IP Address and the right Port selected in the .env file
+
 Turn on the second PC and log in (password is "witch"). Afterwards, everything is controllable from the main PC.
 
 Open PowerShell and run the following command to connect to the second PC:
