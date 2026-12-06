@@ -20,6 +20,12 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v3
 
+      - name: Install system libraries
+        run: |
+          # mediapipe needs EGL/GLES, sounddevice needs PortAudio
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgles2 libportaudio2
+
       - name: Build virtual environments
         run: |
           ./witch-compose --build ai ip
@@ -43,12 +49,14 @@ jobs:
           # Give services time to initialize
           sleep 20
           
-          # Check if AI service is responding on expected port
-          if ! nc -z localhost 10031; then
-            echo "AI service not responding on port 10031"
-            cat witch-compose.log || true
-            exit 1
-          fi
+          # Debug UI (WITCH_AI_UI_PORT) and WebSocket server (WITCH_AI_PORT) from .env
+          for port in 8080 8081; do
+            if ! nc -z localhost "$port"; then
+              echo "AI service not responding on port $port"
+              cat witch-compose.log || true
+              exit 1
+            fi
+          done
 
       - name: Show logs
         if: always()
