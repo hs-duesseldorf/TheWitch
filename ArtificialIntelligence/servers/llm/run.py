@@ -10,6 +10,7 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+import json
 
 from dotenv import load_dotenv
 
@@ -51,6 +52,37 @@ def is_ollama_ready(host: str) -> bool:
     except Exception:
         return False
 
+def is_model_installed(host: str, model: str) -> bool:
+    url = f"http://{api_host(host)}/api/tags"
+
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:
+            data = json.loads(response.read().decode("utf-8"))
+
+        models = data.get("models", [])
+
+        return any(
+            item.get("name") == model or item.get("model") == model
+            for item in models
+        )
+
+    except Exception as exc:
+        log(f"[run_llm] Could not check local models: {exc}")
+        return False
+
+def ensure_model_available(host: str, model: str, env: dict) -> None:
+    if is_model_installed(host, model):
+        log(f"[run_llm] Model already installed locally: {model}")
+        log("[run_llm] Skipping download. Offline startup is possible.")
+        return
+    
+    log(f"[run_llm] Model not installed locally: {model}")
+    log("[run_llm] Attempting download. Internet connection required.")
+
+    run_ollama_command(["pull", model], env)
+
+    if not is_model_installed(host, model):
+        raise RuntimeError(f"Model unavailable after pull: {model}")
 
 def wait_for_ollama(
     host: str,
@@ -142,7 +174,7 @@ def run() -> None:
 
     if is_ollama_ready(ollama_host):
         log(f"[run_llm] Reusing existing Ollama at http://{api_host(ollama_host)}")
-        run_ollama_command(["pull", model], env)
+        ensure_model_available(ollama_host, model, env)
         log(f"[run_llm] OpenAI-compatible API ready: http://{ollama_host}/v1")
         log(f"[run_llm] Native Ollama API ready: http://{ollama_host}")
         stop_signal = wait_for_stop_signal()
@@ -165,7 +197,7 @@ def run() -> None:
     try:
         wait_for_ollama(ollama_host, process=process)
 
-        run_ollama_command(["pull", model], env)
+        ensure_model_available(ollama_host, model, env)
 
         log(f"[run_llm] OpenAI-compatible API ready: http://{ollama_host}/v1")
         log(f"[run_llm] Native Ollama API ready: http://{ollama_host}")
