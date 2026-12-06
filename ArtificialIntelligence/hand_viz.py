@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import cv2
 import msgspec
+import numpy as np
 
 from shared.events import HandTrigger, Scene
 
@@ -12,6 +14,13 @@ SCAN_RUNNING_MAX = 0.99
 RING_RED = "red"
 RING_GREEN = "green"
 RING_OFF = "off"
+
+# Fog mask cleanup on the PC, so the Jetson stays unchanged
+MASK_THRESHOLD = 127
+MASK_BLUR_KERNEL = 9
+MASK_JPEG_QUALITY = 80
+# Blobs below this share of the mask are noise (a fingertip alone is ~0.3 %)
+MIN_BLOB_AREA_RATIO = 0.002
 
 HAND_PROMPT_SCENES = frozenset(
     {
@@ -77,3 +86,21 @@ class HandVizComposer:
         if self.scan_started_at is None:
             self.scan_started_at = now
         return min(SCAN_RUNNING_MAX, (now - self.scan_started_at) / SCAN_DURATION_S)
+
+
+def clean_fog_mask(jpeg: bytes) -> bytes:
+    """Drops speckles and fills holes in the fog mask JPEG from ImageProcessing, without landmarks."""
+    gray = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_GRAYSCALE)
+    if gray is None:
+        raise ValueError(f"Hand viz fog mask is not a decodable JPEG ({len(jpeg)} bytes)")
+    _, binary = cv2.threshold(gray, MASK_THRESHOLD, 255, cv2.THRESH_BINARY)
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    solid = np.zeros_like(binary)
+    large = [c for c in contours if cv2.contourArea(c) >= MIN_BLOB_AREA_RATIO * binary.size]
+    cv2.drawContours(solid, large, -1, 255, cv2.FILLED)
+    soft = cv2.GaussianBlur(solid, (MASK_BLUR_KERNEL, MASK_BLUR_KERNEL), 0)
+    # 3 channels: Unreal's Import Buffer As Texture 2D handles RGB JPEGs reliably
+    ok, encoded = cv2.imencode(".jpg", cv2.cvtColor(soft, cv2.COLOR_GRAY2BGR), [int(cv2.IMWRITE_JPEG_QUALITY), MASK_JPEG_QUALITY])
+    if not ok:
+        raise RuntimeError(f"Hand viz fog mask JPEG encoding failed for mask shape {soft.shape}")
+    return encoded.tobytes()

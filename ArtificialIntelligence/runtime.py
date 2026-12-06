@@ -19,7 +19,7 @@ from ArtificialIntelligence.analysis.scene_prompt_builder import (
 )
 from ArtificialIntelligence.clients.llm_client import LLMClient
 from ArtificialIntelligence.clients.tts_client import TTSClient
-from ArtificialIntelligence.hand_viz import HandVizComposer, HandVizFrame
+from ArtificialIntelligence.hand_viz import HandVizComposer, HandVizFrame, clean_fog_mask
 from ArtificialIntelligence.speech.audio_player import AudioEffect
 from ArtificialIntelligence.speech.speech_pipeline import (
     SpeechPipeline,
@@ -222,9 +222,9 @@ class Runtime:
     async def _on_ip_ai_handviz_message(
         self, _server: WebSocketServer, _connection: Any, message: str | bytes
     ):
-        # Binary = fog mask JPEG, passed through; text = landmarks + hand status -> "ring|scan|points"
+        # Binary = fog mask JPEG, cleaned (speckles, holes); text = landmarks + hand status -> "ring|scan|points"
         if isinstance(message, bytes):
-            await self.websocket_server.broadcast(message, path="/ws/ai-3d-handviz", warn_if_dropped=False)
+            await self.websocket_server.broadcast(clean_fog_mask(message), path="/ws/ai-3d-handviz", warn_if_dropped=False)
             return
         frame = msgspec.json.decode(message, type=HandVizFrame)
         text = self.hand_viz_composer.compose(

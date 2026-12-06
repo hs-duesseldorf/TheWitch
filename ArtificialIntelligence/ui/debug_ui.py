@@ -1,5 +1,6 @@
 import logging
 import os
+import subprocess
 from pathlib import Path
 
 import uvicorn
@@ -27,6 +28,7 @@ this_dir = Path(__file__).resolve().parent.parent
 html_path = this_dir / "assets" / "debug_ui.html"
 html_path_manual = this_dir / "assets" / "debug_ui_manual.html"
 html_path_combined = this_dir / "assets" / "debug_ui_combined.html"
+html_path_dashboard = this_dir / "assets" / "dashboard.html"
 
 app = FastAPI()
 app.add_middleware(
@@ -63,6 +65,11 @@ def get_manual_ui():
 def get_combined_ui():
     return FileResponse(html_path_combined)
 
+# Read-only showcase dashboard for the projector
+@app.get("/dashboard")
+def get_dashboard():
+    return FileResponse(html_path_dashboard, media_type="text/html")
+
 
 @app.get("/api/state")
 def get_state():
@@ -83,6 +90,45 @@ def get_state_machine_graph():
 def get_config():
     ws_port = int(os.environ["WITCH_AI_PORT"])
     return {"ws_port": ws_port}
+
+
+GPU_QUERY = [
+    "nvidia-smi",
+    "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw",
+    "--format=csv,noheader,nounits",
+]
+
+
+def _number(value: str) -> float | None:
+    try:
+        return float(value)
+    except ValueError:  # nvidia-smi prints "[N/A]" for unsupported fields
+        return None
+
+
+def _read_gpu() -> dict | None:
+    try:
+        out = subprocess.run(
+            GPU_QUERY, capture_output=True, text=True, timeout=2, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).stdout
+        name, util, used, total, temp, power = [v.strip() for v in out.splitlines()[0].split(",")]
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
+    return {
+        "name": name,
+        "utilization": _number(util),
+        "memory_used_mb": _number(used),
+        "memory_total_mb": _number(total),
+        "temperature_c": _number(temp),
+        "power_w": _number(power),
+    }
+
+
+# Live GPU values for the dashboard; gpu is None without nvidia-smi
+@app.get("/api/system")
+def get_system():
+    return {"gpu": _read_gpu()}
 
 
 @app.post("/api/reset")
