@@ -1,0 +1,85 @@
+THE WITCH – LLM PROMPT TEST
+Date: 2026-12-05T13:51:35+01:00
+Scene: scene_3_intro
+Model: hf.co/unsloth/Ministral-3-8B-Instruct-2512-GGUF:latest
+Ollama: http://127.0.0.1:33533
+Settings: {"temperature": 0.1, "top_p": 0.9, "repeat_penalty": 1.05, "num_predict": 512, "num_ctx": 2048}
+
+========== GENERATION 1 ==========
+BASE TEXT: Seit vielen Jahren deute ich Zeichen, die den meisten verborgen bleiben. Heute suche ich sie in deiner Hand. Lege sie nun vollständig in den Stein, damit ich deine Zeichen klar erkennen kann.
+TIME: 1.07 seconds
+
+Deine Handfläche trägt mehr als du denkst – die Linien, die du nicht siehst, die Narben, die niemand kennt. Ich lese sie seit Jahren, doch heute muss ich sie klar erkennen.
+
+Lege sie ganz in den Stein und halte sie still. So zeigst du mir, was du mir zeigen willst.
+
+========== GENERATION 2 ==========
+BASE TEXT: Seit langer Zeit lausche ich den Zeichen dieses Ortes. Heute sprechen deine Vergangenheit, deine Gegenwart und deine kommenden Wege durch deine Hand. Lege sie ganz in den Stein und lass sie still vor mir ruhen.
+TIME: 0.77 seconds
+
+Deine Finger berühren schon lange die Grenzen zwischen hier und dort.
+Heute flüstert mir dein Weg durch deine Handfläche zu – Vergangenheit, Gegenwart, alles, was noch kommen wird.
+Leg sie ganz in den Stein.
+Lass sie dort ruhen, während ich die Zeichen lese, die du selbst nicht mehr siehst.
+
+========== GENERATION 3 ==========
+BASE TEXT: Ich bin die Hexe dieses Ortes. Lege deine Hand vollständig in den Stein und halte sie ruhig.
+TIME: 0.59 seconds
+
+Deine Handfläche trägt mehr als du denkst – die Linien der Zeit, die du noch nicht kennst.
+
+Leg sie ganz in den Stein, lass sie dort liegen.
+Nur so kann ich dir zeigen, was sie dir sagen will.
+
+========== GENERATION 4 ==========
+BASE TEXT: Ich sehe, was unter der Oberfläche liegt: deine alten Spuren, deine gegenwärtigen Kräfte und die Wege, die sich dir erst noch öffnen. Heute suche ich diese Zeichen in deiner Hand. Lege sie vollständig in den Stein.
+TIME: 1.00 seconds
+
+Deine Finger berühren schon jetzt die Kanten des Steins – dort, wo die Vergangenheit flüstert und die Zukunft sich wie ein Schatten an die Oberfläche schiebt. Ich sehe, wie dein Weg sich in Linien und Narben zeigt, die du vielleicht längst vergessen hast. Doch heute will ich sie alle in deiner Handfläche lesen.
+
+Lege sie ganz hinein, ohne Zögern. Halte sie ruhig, damit ich die Zeichen klar erkennen kann.
+
+========== GENERATION 5 ==========
+BASE TEXT: Deine Vergangenheit, deine Gegenwart und das, was noch vor dir liegt, hinterlassen Spuren. Deine Hand trägt mehr davon, als du ahnst. Lege sie nun vollständig in den Stein und lass sie dort ruhen. Dann kann ich dir ihre Bedeutung offenbaren.
+TIME: 0.86 seconds
+
+Deine Finger haben Geschichten geschrieben, die du längst vergessen hast – doch sie flüstern noch immer. Deine Handfläche trägt Lasten, die du nie aufgewogen hast, und Wege, die dich noch führen werden.
+
+Leg sie ganz in den Stein, lass sie dort liegen wie ein offenes Buch. Dann werde ich dir zeigen, was sie dir sagen will.
+
+========== GENERATION 6 ==========
+BASE TEXT: Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Licht und Schatten. Heute lese ich deine Hand. Lege sie vollständig in den Stein und halte sie ruhig.
+TIME: 1.00 seconds
+
+Deine Handfläche trägt mehr, als du siehst – die Narben der Vergangenheit, die Linien deiner Gegenwart und die unsichtbaren Pfade, die dich noch führen werden.
+
+Ich bin diejenige, die diese Zeichen liest. Heute blicke ich genau dort hin, wo du sie nicht mehr spürst. Lege deine Hand ganz in den Stein und halte sie still. Dann werde ich dir zeigen, was sie dir sagt.
+
+========== GENERATION 7 ==========
+BASE TEXT: Seit vielen Jahren deute ich Zeichen, die den meisten verborgen bleiben. Heute suche ich sie in deiner Hand. Lege sie nun vollständig in den Stein, damit ich deine Zeichen klar erkennen kann.
+TIME: 0.80 seconds
+
+Deine Handfläche trägt mehr als du denkst – die Linien, die du nicht siehst, die Narben, die niemand kennt. Ich lese sie seit Jahren, doch heute muss ich sie klar erkennen.
+
+Lege sie ganz in den Stein und halte sie still. So zeigst du mir, was du mir zeigen willst.
+
+========== GENERATION 8 ==========
+BASE TEXT: Seit langer Zeit lausche ich den Zeichen dieses Ortes. Heute sprechen deine Vergangenheit, deine Gegenwart und deine kommenden Wege durch deine Hand. Lege sie ganz in den Stein und lass sie still vor mir ruhen.
+TIME: 0.83 seconds
+
+Deine Finger berühren schon lange die Fäden des Schicksals – doch heute will ich sie ganz sehen. Deine Vergangenheit flüstert durch deine Handfläche, dein Weg liegt darin verborgen wie ein ungeschriebenes Buch. Lege sie nun ganz in den Stein und lass sie dort ruhen. Ich werde dir zeigen, was du suchst.
+
+========== GENERATION 9 ==========
+BASE TEXT: Ich bin die Hexe dieses Ortes. Lege deine Hand vollständig in den Stein und halte sie ruhig.
+TIME: 0.80 seconds
+
+Deine Handfläche trägt mehr, als du je für möglich gehalten hättest – die Narben der Vergangenheit, die Linien deiner Gegenwart und die noch ungeschriebenen Pfade deines Weges.
+
+Leg sie ganz in den Stein, lass sie dort liegen, ohne zu zittern.
+Dann werde ich dir zeigen, was er schon immer wusste.
+
+========== GENERATION 10 ==========
+BASE TEXT: Ich sehe, was unter der Oberfläche liegt: deine alten Spuren, deine gegenwärtigen Kräfte und die Wege, die sich dir erst noch öffnen. Heute suche ich diese Zeichen in deiner Hand. Lege sie vollständig in den Stein.
+TIME: 0.77 seconds
+
+Deine Handfläche trägt mehr als du denkst – die Narben der Vergangenheit, die Linien deiner Kraft und die Spuren der Pfade, die dich noch erwarten. Heute suche ich sie im Spiegel des Steins. Leg sie ganz hinein, ohne Zögern. Dann werde ich dir zeigen, was er dir verrät.

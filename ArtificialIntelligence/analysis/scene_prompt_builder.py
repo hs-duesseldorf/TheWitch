@@ -10,7 +10,7 @@ from shared.events import Scene
 
 logger = logging.getLogger("ai")
 
-# This path leads to where we save base/example sentences for all scenes
+# package.json liegt eine Ebene oberhalb des analysis-Ordners.
 PACKAGE_PATH = Path(__file__).resolve().parent.parent / "package.json"
 
 SYSTEM_PROMPT = (
@@ -20,8 +20,8 @@ SYSTEM_PROMPT = (
     "Gib ausschließlich die fertige deutsche Sprechzeile aus.\n"
     "\n"
     "INHALT:\n"
-    "- Der Basetext ist deine einzige inhaltliche Grundlage.\n"
-    "- Bewahre die Bedeutung des Basetextes und jede konkrete Handlungsanweisung.\n"
+    "- Das unveränderliche Szenenziel und die gemeinsamen Inhalte der Referenzbeispiele sind deine inhaltliche Grundlage.\n"
+    "- Bewahre alle für die Szene notwendigen konkreten Handlungsanweisungen.\n"
     "- Behalte Reihenfolge, Handseite, Position und Zeitpunkt bei.\n"
     "- Erfinde keine weiteren Beobachtungen, Lebensereignisse, Beziehungen oder Beschwerden.\n"
     "- Ergänze keine neue Handlung und keinen zusätzlichen Ratschlag.\n"
@@ -54,85 +54,142 @@ SYSTEM_PROMPT = (
     "/no_think\n"
 )
 
-# Holds additional runtime information required for some scene-specific prompt generation
 @dataclass(frozen=True)
 class ScenePromptContext:
     gaslight_pending: bool = False
     gaslight_hand_name: str | None = None
 
-# Builds the LLM prompts for most individual scenes(excluding the analysis)
-# 
-# Builder selects a base text from the package.json, whilst avoiding immediate repetitions using a shuffle bag system.
-# Then it wraps the selected text with system instructions and some scene-specific instructions.
+
+# Das Ziel beschreibt den unveränderlichen Szeneninhalt.
+# Die Beispielsätze liefern zusätzlich Stil, Ton und typische Formulierungen.
+SCENE_GOALS: dict[str, str] = {
+    "scene_1_welcome": (
+        "Begrüße die einzelne Person und bitte sie, sich dir gegenüber zu setzen. "
+        "Erwähne noch nicht ihre Hand und beginne keine Handanalyse."
+    ),
+    "scene_2_seated": (
+        "Begrüße die bereits sitzende Person kurz und leite zur folgenden Einführung über. "
+        "Fordere sie noch nicht auf, etwas mit dem Stein oder ihrer Hand zu tun."
+    ),
+    "scene_3_intro": (
+        "Erkläre der Person, dass sie ihre eigene Hand vollständig in den Stein legen soll. "
+        "Die Hand gehört der Person; die Hexe berührt sie nicht."
+    ),
+    "scene_5_handscan": (
+        "Die Person soll ihre Hand ruhig und still im Stein halten, während die Hexe sie betrachtet. "
+        "Fordere sie nicht auf aufzustehen oder die Hand herauszunehmen."
+    ),
+    "scene_7_handscan_done": (
+        "Die Handanalyse ist abgeschlossen. Bitte die Person, ihre Hand jetzt aus dem Stein zu nehmen. "
+        "Fordere sie nicht erneut zum Hineinlegen oder Stillhalten auf."
+    ),
+    "scene_8_analysis": (
+        "Formuliere die bereitgestellte Deutung als gesprochene Aussage. "
+        "Erfinde keine zusätzlichen Beobachtungen oder persönlichen Tatsachen."
+    ),
+    "scene_9_outro": (
+        "Beende die Begegnung persönlich und ruhig. Beginne keine neue Analyse "
+        "und füge keinen zusätzlichen Ratschlag hinzu."
+    ),
+    "scene_debug_gaslight": (
+        "Mache deutlich, dass die gezeigte Hand die falsche ist, und fordere die Person auf, "
+        "stattdessen die andere Hand zu verwenden. Bewahre die angegebene Handseite."
+    ),
+    "scene_debug_hand_pulled_away": (
+        "Reagiere darauf, dass die Person ihre Hand während des Vorgangs weggezogen hat. "
+        "Bitte sie, die Hand wieder korrekt in den Stein zu legen und ruhig zu halten."
+    ),
+    "scene_debug_hand_tilted": (
+        "Erkläre, dass die Hand falsch geneigt ist, und bitte die Person, sie gerade bzw. passend auszurichten."
+    ),
+    "scene_debug_wrong_side": (
+        "Erkläre, dass die falsche Seite der Hand zu sehen ist, und bitte die Person, die Handfläche zu zeigen."
+    ),
+    "scene_debug_not_fully_in_view": (
+        "Erkläre, dass die Hand noch nicht vollständig zu sehen ist, und bitte die Person, "
+        "sie vollständig in den vorgesehenen Bereich des Steins zu legen."
+    ),
+}
+
+
 class ScenePromptBuilder:
     def __init__(self):
         self.scenes = self._load_scenes()
         self._current_base_texts: dict[str, str] = {}
         self._shuffle_bags: dict[str, list[str]] = {}
+        self._recent_outputs: dict[str, list[str]] = {}
 
-    # Builds the final prompt for the given scene. 
-    # Returns 'None' for any scenes that shouldnt trigger LLM generation(e.g. SCENE_4_AWAITING_HAND)
-    # The returned prompt contains system instructions, example texts and scene-specific rules.
-    def build_prompt(self, scene: Scene, context: ScenePromptContext | None = None) -> str | None:
+    def build_prompt(
+        self,
+        scene: Scene,
+        context: ScenePromptContext | None = None,
+    ) -> str | None:
         context = context or ScenePromptContext()
 
         if scene is Scene.SCENE_4_AWAITING_HAND:
             return None
 
-        base_text = self._base_text(scene, context)
-        if not base_text:
+        scene_name = scene.value
+        references = self._get_all_references(scene_name, context)
+        if not references:
             return None
-        return self._wrap(scene, base_text)
 
+        # Shuffle Bag bleibt erhalten: Der zuerst angezeigte Referenzsatz rotiert.
+        # Er ist aber NICHT mehr der inhaltlich privilegierte Basetext.
+        selected = self._next_from_shuffle_bag(scene_name, references)
+        ordered_references = [selected] + [item for item in references if item != selected]
 
-    # Retrieves the base text, for most scenes this simply grabs a predefined base text.
-    # Some scenes require dynamic text generation(e.g. gaslight scene) in order to insert further information(e.g. which hand is currently shown).
-    def _base_text(self, scene: Scene, context: ScenePromptContext) -> str | None:
-        if scene is Scene.DEBUG_GASLIGHT and context.gaslight_pending:
-            hand_name = context.gaslight_hand_name or "unbekannte"
+        return self._wrap(
+            scene=scene,
+            references=ordered_references,
+            recent_outputs=self._recent_outputs.get(scene_name, []),
+        )
 
-            template = self._scene_text(scene.value)
-            if not template:
-                template = (
-                    "Du hast mir deine {hand_name} Hand gezeigt. "
-                    "Genau diese ist die falsche. Nimm die andere Hand."
-                )
-            return template.replace("{hand_name}", hand_name)
+    def remember_output(self, scene: Scene, text: str, limit: int = 3) -> None:
+        """Merkt die letzten tatsächlich erzeugten Zeilen je Szene als Wiederholungsvermeidung."""
+        scene_name = scene.value
+        clean_text = text.strip()
+        if not clean_text or scene_name not in self.scenes:
+            return
 
-        return self._scene_text(scene.value)
+        recent = self._recent_outputs.setdefault(scene_name, [])
+        # Doppelte Einträge vermeiden und den neuesten Text nach vorne setzen.
+        recent[:] = [item for item in recent if item.casefold() != clean_text.casefold()]
+        recent.insert(0, clean_text)
+        del recent[limit:]
 
-    # Selects a base text for the specified scene.
-    # Uses a shuffle bag to minimize repititions while ensuring every available base text is used before any are repeated.
-    def _scene_text(self, scene_name: str) -> str | None:
+    def _get_all_references(
+        self,
+        scene_name: str,
+        context: ScenePromptContext,
+    ) -> list[str]:
         entry = self.scenes.get(scene_name)
         if not isinstance(entry, list):
-            return None
-        candidates = [
+            return []
+
+        references = [
             item.strip()
             for item in entry
             if isinstance(item, str) and item.strip()
         ]
-        if not candidates:
-            return None
-        return self._next_from_shuffle_bag(scene_name, candidates)
 
-    # returns additional scene texts that are given as examples of paraphrasing in the prompt.
-    # This does exclude the text that has been selected as our current base text.
-    def _get_examples(self, scene_name: str) -> list[str]:
-        entry = self.scenes.get(scene_name)
-        if not isinstance(entry, list):
-            return []
-        current = self._current_base_texts.get(scene_name)
-        return [
-            item.strip()
-            for item in entry
-            if isinstance(item, str) and item.strip() and item.strip() != current
-        ]
+        if scene_name == Scene.DEBUG_GASLIGHT.value and context.gaslight_pending:
+            hand_name = context.gaslight_hand_name or "unbekannte"
+            references = [
+                item.replace("{hand_name}", hand_name)
+                for item in references
+            ]
 
-    # Selects the next base text from the scene's own shuffle bag
-    # This guarantees that all candidates are used once before reshuffling.
-    # Additionally it also prevents each base text from being selected back to back upon reshuffle.
-    # Each scene has its own bag so that we get a more unique experience for everyone(e.g. avoids always linking scene1 text2 with scene2 text2 and instead shuffles connections each time)
+        # Fallback, falls die package.json für die dynamische Gaslight-Szene leer ist.
+        if scene_name == Scene.DEBUG_GASLIGHT.value and context.gaslight_pending and not references:
+            references = [
+                f"Du hast mir deine {context.gaslight_hand_name or 'unbekannte'} Hand gezeigt. "
+                "Genau diese ist die falsche. Nimm die andere Hand."
+            ]
+
+        # Doppelte Referenzen entfernen, Reihenfolge aber beibehalten.
+        return list(dict.fromkeys(references))
+
     def _next_from_shuffle_bag(self, scene_name: str, candidates: list[str]) -> str:
         bag = self._shuffle_bags.get(scene_name, [])
 
@@ -148,99 +205,138 @@ class ScenePromptBuilder:
         self._current_base_texts[scene_name] = chosen
         return chosen
 
-    # Wraps everything together into out final LLM prompt
-    # This includes the System prompt, the base prompt, information about which scene we are in and our base sentence.
-    # Additionally it will include examples and scene specific instructions, if existent for the current scene.
-    def _wrap(self, scene: Scene, base_text: str) -> str:
+    def _wrap(
+        self,
+        scene: Scene,
+        references: list[str],
+        recent_outputs: list[str],
+    ) -> str:
         scene_name = scene.value
+        goal = SCENE_GOALS.get(
+            scene_name,
+            "Bewahre ausschließlich den Inhalt und die konkrete Handlungsanweisung der Referenzsätze.",
+        )
+
+        debug_scenes = {
+            "scene_debug_hand_pulled_away",
+            "scene_debug_hand_tilted",
+            "scene_debug_wrong_side",
+            "scene_debug_not_fully_in_view",
+        }
+
         parts = [
             SYSTEM_PROMPT,
             f"Szene: {scene_name}.",
-            "Hier ist dein verbindlicher Basetext.",
-            "Formuliere ihn neu und variiere Tonfall, Rhythmus, Satzbau und Wortwahl deutlich.",
-            "Die Bedeutung und jede konkrete Handlungsanweisung müssen vollständig erhalten bleiben.",
-            "Erzeuge genau eine einzige Neuformulierung des Basetextes.",
-            "Gib niemals mehrere Varianten derselben Aussage aus.",
-            "Gib niemals Alternativen, Auswahlmöglichkeiten oder Vorschläge aus.",
-            "Die Antwort darf aus einem oder mehreren Sätzen bestehen, solange sie genau eine einzige Version darstellt.",
-            "Schreibe natürliches, grammatikalisch korrektes und gut sprechbares Deutsch.",
-            "Schreibe lieber einfacher und korrekt als poetisch und fehlerhaft.",
-            "Vermeide unnötig komplizierte oder verschachtelte Sätze.",
-            "Nutze die Beispiele ausschließlich als Stilvorbild.",
-            "Die Beispiele dürfen niemals wörtlich wiedergegeben werden.",
-            f"Basetext: {base_text.strip()}",
+            "UNVERÄNDERLICHES SZENENZIEL:",
+            goal,
+            "",
+            "AUFGABE:",
+            "Erzeuge eine neue, natürliche deutsche Sprechfassung für genau diese Szene.",
+            "Nutze ALLE folgenden Referenzsätze gemeinsam, um den gemeinsamen Inhalt "
+            "sowie den typischen Stil der Szene zu erfassen.",
+            "Die Referenzsätze sind Beispiele und keine Auswahlmöglichkeiten.",
+            "Übernimm den gemeinsamen Sinn und alle für diese Szene notwendigen Handlungsdetails.",
+            "Kopiere keinen Referenzsatz wörtlich und bilde auch keine nur leicht veränderte Kopie.",
+            "Variiere Satzbau und Wortwahl, aber nicht die Handlung oder ihre Bedeutung.",
+            "Das unveränderliche Szenenziel hat Vorrang, falls eine Referenz unklar oder widersprüchlich ist.",
+            "Schreibe möglichst kurz und gut sprechbar. Gib genau eine Sprechfassung aus.",
+            "Erfinde keine zusätzlichen Handlungen, Gegenstände, Beobachtungen oder Ratschläge.",
+            "",
+            "REFERENZBEISPIELE:",
         ]
 
-        # adds a list of examples only when available for the current scene
-        examples = self._get_examples(scene_name)
-        if examples:
-            parts.append(
-                "Die folgenden Beispiele dienen ausschließlich als stilistische Orientierung. "
-                "Übernimm höchstens Tonfall, Rhythmus, Satzlänge und Atmosphäre. "
-                "Du darfst sie nur dann genau übernehmen, wenn du keine fehlerfreie Deutsche Alternative erstellen kannst."
-            )
-            for index, example in enumerate(examples, start=1):
-                parts.append(f"Beispiel {index}: {example}")
+        for index, example in enumerate(references, start=1):
+            parts.append(f"{index}. {example}")
 
+        if scene_name in debug_scenes:
+            parts.extend([
+                "",
+                "STRIKTE DEBUG-AUSGABEREGEL:",
+                "Die gesamte Ausgabe besteht aus genau EINEM kurzen Satz.",
+                "Nenne nur den aktuellen Fehler und die unmittelbar notwendige Korrektur.",
+                "Die Handlungsanweisung muss sofort am Satzanfang stehen.",
+                "Keine mystische Ausschmückung, keine zusätzliche Erklärung, "
+                "keine Wiederholung und kein weiterer Satz.",
+            ])
 
-        # additional scene specific rules are mainly used to solve weird scene specific behaviours whilst not wanting to affect other scenes
-        if scene_name == "scene_1_welcome":
-            parts.append(
-                "EXTRA INFO: "
-                "Die Person soll sich zu dir oder dir gegenüber setzen, nicht neben dich. "
-                "Erwähne keinen Willkommensraum. Du deutest die Zeichen; "
+        if recent_outputs:
+            parts.extend([
+                "",
+                "KÜRZLICH VERWENDETE FORMULIERUNGEN – BITTE VERMEIDEN:",
+                "Wiederhole diese Sätze nicht und erzeuge keine nahezu identische Variante:",
+            ])
+            for index, previous in enumerate(recent_outputs, start=1):
+                parts.append(f"{index}. {previous}")
+
+        # Szene-spezifische Zusatzregeln aus dem bisherigen Builder bleiben erhalten.
+        extra_rules = {
+            "scene_1_welcome": (
+                "Erwähne keinen Willkommensraum. Die Hexe deutet die Zeichen; "
                 "die Person soll ihr Schicksal nicht selbst anschauen. "
-                "Halte das Willkommen recht kurz. "
-                "Erwähne noch nicht die Hand der Person, es ist nur ein kurzes Willkommen."
-            )
-
-        if scene_name == "scene_2_seated":
-            parts.append(
-                "EXTRA INFO: "
-                "Halte diese Einleitung nach dem Setzen kurz. "
-                "Erwähne noch nicht, dass die Person dir gegenüber etwas mit dem Stein tun soll! "
-                "Rede nicht über die Handfläche der Person. Die Hand an sich darf erwähnt werden."
-            ) 
-
-        if scene_name == "scene_3_intro":
-            parts.append(
-                "EXTRA INFO: "
-                "Es geht ausschließlich um die Hand der Person vor dir, nicht um deine eigene Hand. "
+                "Halte das Willkommen kurz und erwähne noch nicht die Hand."
+                "Sprich nicht über ein Spiegel oder, dass etwas gepsiegelt wird."
+                "Halte dich kurz, mit maximal 3 Sätzen."
+            ),
+            "scene_2_seated": (
+                "Halte diese Einleitung nach dem Setzen kurz. Maximal 3 Sätze."
+                "Erwähne noch nicht, dass die Person etwas mit dem Stein tun soll. "
+                "Rede nicht über die Handfläche; die Hand an sich darf erwähnt werden."
+                "Animiere die Person zur Ruhe zu kommen."
+            ),
+            "scene_3_intro": (
+                "Es geht ausschließlich um die Hand der Person vor dir, nicht um deine eigene. "
                 "Bewahre die Anweisung, die Hand vollständig in den Stein zu legen."
-            )
-        
-        if scene_name == "scene_debug_gaslight":
-            parts.append(
-                "EXTRA INFO: "
-                "Bewahre die angegebene Handseite. "
-                "Mache in vollständigen Sätzen deutlich, dass die andere Hand gebraucht wird."
-            )
-        
-        if scene_name == "scene_5_handscan":
-            parts.append(
-                "EXTRA INFO: "
+                "Halte dich kurz, maximal 3 Sätze."
+            ),
+            "scene_debug_gaslight": (
+                "Bewahre die angegebene Handseite. Mache in vollständigen Sätzen deutlich, "
+                "dass die andere Hand gebraucht wird."
+            ),
+            "scene_5_handscan": (
                 "Die Hexe sieht die Hand und erkennt die Zeichen. "
                 "Sage nicht, dass die Person selbst ihre Hand oder ihr Schicksal sieht. "
-                "Du, dich, dir und dein sind ausdrücklich erlaubt. "
-                "Bewahre die Anweisung zum Stillhalten. Fordere die Person nicht zum Aufstehen auf."
-            )
-
-        if scene_name == "scene_7_handscan_done":
-            parts.append(
-                "EXTRA INFO: "
-                "Das Lesen der Hand ist abgeschlossen. "
-                "Die Person darf ihre Hand jetzt aus dem Stein nehmen; "
-                "fordere sie nicht erneut zum Hineinlegen oder Stillhalten auf. "
-                "Sag nur ein einziges mal, dass die Hand entnommen werden soll."
-            )
-
-        if scene_name == "scene_9_outro":
-            parts.append(
-                "EXTRA INFO: "
+                "Bewahre die Anweisung zum Stillhalten."
+                "Gib dich kurz, maximal 2 Sätze."
+            ),
+            "scene_7_handscan_done": (
+                "Das Lesen der Hand ist abgeschlossen. Die Person darf ihre Hand jetzt aus dem Stein nehmen. "
+                "Fordere sie nicht erneut zum Hineinlegen oder Stillhalten auf. "
+                "Sage nur einmal, dass die Hand entnommen werden soll."
+                "Gib dich kurz, maximal 2 Sätze."
+            ),
+            "scene_9_outro": (
                 "Beende die Begegnung persönlich und ruhig. "
                 "Eröffne keine neue Analyse und ergänze keinen weiteren Ausgleichstipp."
-            ) 
-               
+            ),
+            "scene_debug_hand_pulled_away": (
+                "Höchstens EIN kurzer Satz. Sage direkt, dass die Person ihre Hand "
+                "wieder vollständig in den Stein legen und ruhig halten soll. "
+                "Keine Begrüßung, keine Einleitung und kein Nachsatz."
+            ),
+            "scene_debug_hand_tilted": (
+                "Höchstens EIN kurzer Satz. Fordere die Person direkt auf, ihre Hand "
+                "gerade auszurichten. Keine Begrüßung, keine Einleitung und kein Nachsatz."
+            ),
+            "scene_debug_wrong_side": (
+                "Höchstens EIN kurzer Satz. Fordere die Person direkt auf, ihre Handfläche "
+                "zu zeigen. Keine Begrüßung, keine Einleitung und kein Nachsatz."
+            ),
+            "scene_debug_not_fully_in_view": (
+                "Höchstens EIN kurzer Satz. Fordere die Person direkt auf, ihre Hand "
+                "vollständig in den vorgesehenen Bereich des Steins zu legen. "
+                "Keine Begrüßung, keine Einleitung und kein Nachsatz."
+            ),
+        }.get(scene_name)
+
+        if extra_rules:
+            parts.extend(["", "ZUSÄTZLICHE SZENENREGELN:", extra_rules])
+
+        parts.extend([
+            "",
+            "AUSGABE:",
+            "Nur die fertige deutsche Sprechfassung. Keine Überschrift, keine Erklärung, "
+            "keine Varianten und keine Regieanweisung.",
+        ])
         return "\n".join(parts)
 
     @staticmethod

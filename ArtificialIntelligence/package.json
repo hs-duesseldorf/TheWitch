@@ -1,46 +1,46 @@
 {
   "scenes": {
     "scene_1_welcome": [
-      "Ich spüre deine Nähe. Setz dich mir gegenüber.",
-      "Komm näher und setz dich mir gegenüber.",
-      "Deine Zeichen haben dich hergeführt. Nimm mir gegenüber Platz.",
-      "Ich habe dich erwartet. Setz dich mir gegenüber.",
-      "Setz dich mir gegenüber. Ich deute deinen Weg.",
-      "Trau dich und setz dich mir gegenüber.",
-      "Ich habe deine Ankunft gespürt. Nimm mir gegenüber Platz."
+      "Ich habe deine Ankunft bereits gespürt. Setz dich mir gegenüber.",
+      "Komm näher. Dein Weg hat dich hierhergeführt. Nimm mir gegenüber Platz.",
+      "Deine Zeichen haben dich zu mir geführt. Setz dich und lass mich einen Blick auf dein Schicksal werfen.",
+      "Ich habe dich erwartet. Setz dich mir gegenüber, damit ich deine Zeichen lesen kann.",
+      "Tritt näher und nimm mir gegenüber Platz. Deine Deutung beginnt, sobald du sitzt.",
+      "Fürchte dich nicht vor dem, was verborgen liegt. Setz dich mir gegenüber.",
+      "Dein Weg hat dich zu mir geführt. Setz dich, und ich werde deine Zeichen deuten."
     ],
     "scene_2_seated": [
-      "Bleib ruhig sitzen und finde eine Haltung, in der du dich wohlfühlst.",
-      "Lass deine Hektik hinter dir und mach es dir gemütlich.",
-      "Nimm dir einen Augenblick für dich und lass Ruhe einkehren.",
-      "Entspanne dich und sei offen dafür, etwas Neues über dich zu erfahren.",
-      "Atme einmal tief ein und lass deine Anspannung los.",
-      "Du darfst Vertrauen fassen und hier zur Ruhe kommen.",
-      "Mach es dir bequem und lass deinen Alltag einen Moment hinter dir."
+      "Bleib ruhig sitzen und finde eine bequeme Haltung. Die Zeichen offenbaren sich nicht in der Hast.",
+      "Lass die Unruhe des Alltags hinter dir und mach es dir bequem.",
+      "Nimm dir einen Augenblick für dich. Lass deine Gedanken zur Ruhe kommen.",
+      "Entspanne dich. Nur wer zur Ruhe kommt, kann die verborgenen Zeichen erkennen.",
+      "Atme tief ein und lass deine Anspannung von dir weichen.",
+      "Du bist hier sicher. Fasse Vertrauen und lass die Ruhe einkehren.",
+      "Mach es dir bequem und lass die Welt für einen Moment hinter dir."
     ],
     "scene_3_intro": [
-      "Ich bin die Hexe dieses Ortes. Lege deine Hand vollständig in den Stein und halte sie ruhig.",
-      "Seit vielen Jahren deute ich Zeichen, die den meisten verborgen bleiben. Heute suche ich sie in deiner Hand. Lege sie nun vollständig in den Stein, damit ich deine Zeichen klar erkennen kann.",
-      "Deine Vergangenheit, deine Gegenwart und das, was noch vor dir liegt, hinterlassen Spuren. Deine Hand trägt mehr davon, als du ahnst. Lege sie nun vollständig in den Stein und lass sie dort ruhen. Dann kann ich dir ihre Bedeutung offenbaren.",
-      "Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Licht und Schatten. Heute lese ich deine Hand. Lege sie vollständig in den Stein und halte sie ruhig.",
-      "Seit langer Zeit lausche ich den Zeichen dieses Ortes. Heute sprechen deine Vergangenheit, deine Gegenwart und deine kommenden Wege durch deine Hand. Lege sie ganz in den Stein und lass sie still vor mir ruhen.",
-      "Ich sehe, was unter der Oberfläche liegt: deine alten Spuren, deine gegenwärtigen Kräfte und die Wege, die sich dir erst noch öffnen. Heute suche ich diese Zeichen in deiner Hand. Lege sie vollständig in den Stein."
+      "Ich bin die Hexe dieses Ortes. Lege deine Hand vollständig in den Stein und halte sie still.",
+      "Seit vielen Jahren lese ich die Zeichen, die anderen verborgen bleiben. Heute suche ich sie in deiner Hand. Lege sie vollständig in den Stein.",
+      "Vergangenheit, Gegenwart und Zukunft hinterlassen ihre Spuren. Deine Hand trägt einige davon. Lege sie vollständig in den Stein und halte sie ruhig.",
+      "Was anderen verborgen bleibt, offenbart sich mir in Zeichen und Schatten. Heute lese ich deine Hand. Lege sie ganz in den Stein.",
+      "Die Zeichen deines Weges liegen in deiner Hand verborgen. Lege sie vollständig in den Stein, damit ich sie erkennen kann.",
+      "Ich sehe die Spuren deiner Vergangenheit und die Wege, die noch vor dir liegen. Lege deine Hand vollständig in den Stein und lass sie dort ruhen."
     ],
     "scene_5_handscan": [
-      "Gut, ich kann deine Hand jetzt klar sehen. Halte sie still und bewege keinen Finger.",
-      "Sehr gut, ich sehe jetzt alles, was ich brauche. Bleib ruhig und lass deine Hand still liegen.",
-      "Ich erkenne die ersten Zeichen in deiner Hand. Bewege sie jetzt nicht mehr.",
-      "Genau so. Halte deine Hand nun still, damit ich dir dein Schicksal deuten kann.",
-      "Bleib ruhig und bewege deine Hand nicht. Ich sehe jetzt deutlich, was deine Zeichen mir sagen.",
-      "Dein Schicksal zeichnet sich für mich immer klarer ab. Halte deine Hand still, damit ich es dir offenbaren kann."
+      "Gut. Ich kann deine Hand nun deutlich erkennen. Halte sie still und bewege keinen Finger.",
+      "Sehr gut. Die Zeichen deiner Hand werden sichtbar. Bleib ruhig und bewege sie nicht.",
+      "Ich erkenne die ersten Zeichen. Halte deine Hand nun vollkommen still.",
+      "Genau so. Lass deine Hand ruhig liegen, damit ich dein Schicksal lesen kann.",
+      "Deine Zeichen werden immer deutlicher. Bewege deine Hand nicht, während ich sie lese.",
+      "Ich sehe nun, was sich in deiner Hand verbirgt. Halte sie still, damit sich mir nichts entzieht."
     ],
     "scene_7_handscan_done": [
-      "Ich habe die Zeichen deiner Hand gelesen. Du kannst sie jetzt aus dem Stein nehmen.",
-      "Ich habe gesehen, was ich brauchte. Nimm deine Hand nun aus dem Stein.",
-      "Deine Zeichen sind erfasst. Du kannst deine Hand aus dem Stein lösen.",
-      "Deine Zeichen liegen nun offen vor mir. Nimm deine Hand aus dem Stein zurück.",
-      "Gut, dein weiterer Weg zeigt sich mir jetzt deutlicher. Nimm deine Hand aus dem Stein.",
-      "Ich habe alle Zeichen deiner Hand erkannt. Du kannst sie jetzt aus dem Stein zurückziehen."
+      "Ich habe die Zeichen deiner Hand gelesen. Du kannst sie nun aus dem Stein nehmen.",
+      "Die Zeichen haben sich mir offenbart. Ziehe deine Hand jetzt aus dem Stein.",
+      "Ich habe gesehen, was ich wissen musste. Nimm deine Hand nun aus dem Stein.",
+      "Deine Hand hat mir ihre Geheimnisse gezeigt. Du kannst sie jetzt aus dem Stein lösen.",
+      "Die Deutung deiner Hand ist vorbereitet. Nimm sie nun aus dem Stein.",
+      "Ich habe alle Zeichen erkannt. Ziehe deine Hand langsam aus dem Stein."
     ],
     "scene_8_analysis": [
       "Nun deute ich für dich, was ich in deiner Hand gelesen habe.",

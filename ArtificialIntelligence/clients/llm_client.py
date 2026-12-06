@@ -36,7 +36,12 @@ class LLMClient:
     def close(self) -> None:
         pass
 
-    def generate(self, prompt: str) -> str:
+    def generate(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
         started_at = time.perf_counter()
         logger.info(
             "LLM request: model=%s url=%s prompt_chars=%d",
@@ -50,7 +55,7 @@ class LLMClient:
             attempt += 1
             try:
                 data = self._client.chat(
-                    **self._request_args(prompt, stream=False)
+                    **self._request_args(prompt, stream=False, temperature=temperature)
                 )
                 break
             except Exception:
@@ -70,7 +75,12 @@ class LLMClient:
         )
         return text
 
-    def stream_generate(self, prompt: str):
+    def stream_generate(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ):        
         started_at = time.perf_counter()
         logger.info(
             "LLM stream request: model=%s url=%s prompt_chars=%d",
@@ -84,7 +94,7 @@ class LLMClient:
             attempt += 1
             try:
                 stream = self._client.chat(
-                    **self._request_args(prompt, stream=True)
+                    **self._request_args(prompt, stream=True, temperature=temperature)
                 )
 
                 for data in stream:
@@ -127,10 +137,20 @@ class LLMClient:
                 logger.warning("LLM warmup failed on attempt %d; retrying", attempt)
                 time.sleep(RETRY_DELAY_SECONDS * min(attempt, 10))
 
-    def generate_text(self, prompt: str) -> str:
-        return self.generate(prompt)
+    def generate_text(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
+        return self.generate(prompt, temperature=temperature)
 
-    async def async_generate(self, prompt: str) -> str:
+    async def async_generate(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:        
         started_at = time.perf_counter()
         logger.info(
             "LLM async request: model=%s url=%s prompt_chars=%d",
@@ -144,7 +164,7 @@ class LLMClient:
             attempt += 1
             try:
                 data = await self._async_client.chat(
-                    **self._request_args(prompt, stream=False)
+                    **self._request_args(prompt, stream=False, temperature=temperature)
                 )
                 break
             except Exception:
@@ -167,19 +187,42 @@ class LLMClient:
         )
         return text
 
-    async def async_generate_text(self, prompt: str) -> str:
-        return await self.async_generate(prompt)
 
-    def generate_fortune(self, prompt: str) -> str:
-        return self.generate_text(prompt)
+    async def async_generate_text(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
+        return await self.async_generate(prompt, temperature=temperature)
 
-    async def async_generate_fortune(self, prompt: str) -> str:
-        return await self.async_generate_text(prompt)
+
+    def generate_fortune(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
+        return self.generate_text(prompt, temperature=temperature)
+
+    async def async_generate_fortune(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
+        return await self.async_generate_text(prompt, temperature=temperature)
 
     def _messages(self, prompt: str):
         return [{"role": "user", "content": prompt}]
 
-    def _request_args(self, prompt: str, *, stream: bool) -> dict:
+    def _request_args(
+        self,
+        prompt: str,
+        *,
+        stream: bool,
+        temperature: float | None = None,
+    ) -> dict:        
         # Read the environment already loaded by the AI application.
         # Defaults intentionally preserve the original client's settings.
         specs = (
@@ -208,8 +251,17 @@ class LLMClient:
                 raise ValueError(f"{env_name} muss eine endliche Zahl sein.")
             options[option_name] = value
 
-        if options["temperature"] < 0:
-            raise ValueError("WITCH_LLM_TEMPERATURE darf nicht negativ sein.")
+
+
+        if temperature is not None:
+            temperature = float(temperature)
+
+            if not math.isfinite(temperature) or temperature < 0:
+                raise ValueError(
+                    "Temperature must be a finite, non-negative number."
+                )
+
+            options["temperature"] = temperature
         if not 0 <= options["top_p"] <= 1:
             raise ValueError("WITCH_LLM_TOP_P muss zwischen 0 und 1 liegen.")
         if options["repeat_penalty"] < 0:

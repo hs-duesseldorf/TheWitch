@@ -81,13 +81,24 @@ class SpeechPipeline:
             self._player.clear()
         logger.info("Player cleared")
 
-    async def generate_text(self, prompt: str) -> str:
+    async def generate_text(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:        
         delay = self.INITIAL_RETRY_DELAY
         try:
             while True:
                 try:
                     self._stage = "llm"
-                    text = (await self._generate_text(prompt)).strip()
+                    print("[DEBUG] SpeechPipeline: calling LLM", flush=True)
+                    text = (
+                        await self._generate_text(
+                            prompt,
+                            temperature=temperature,
+                        )
+                    ).strip()                    
                     logger.info("Speech LLM result: chars=%d", len(text))
                     if not text:
                         raise RuntimeError("LLM returned empty response")
@@ -97,6 +108,7 @@ class SpeechPipeline:
                     logger.info("Speech text generation cancelled at stage=%s", self._stage)
                     raise
                 except Exception as exc:
+                    print(f"[DEBUG] SpeechPipeline error: {type(exc).__name__}: {exc}", flush=True)
                     logger.warning("Speech text generation failed, retrying in %ss: %s", delay, exc)
                     await asyncio.sleep(delay)
                     delay = min(delay * 2, self.MAX_RETRY_DELAY)
@@ -150,11 +162,32 @@ class SpeechPipeline:
         finally:
             self._stage = "idle"
 
-    async def _generate_text(self, prompt: str) -> str:
+    async def _generate_text(
+        self,
+        prompt: str,
+        *,
+        temperature: float | None = None,
+    ) -> str:
+
         async_generate = getattr(self._llm, "async_generate_text", None)
+
         if async_generate is not None:
-            return await async_generate(prompt)
+            return await async_generate(
+                prompt,
+                temperature=temperature,
+            )
+
         generate = getattr(self._llm, "generate_text", None)
+
         if generate is not None:
-            return await asyncio.to_thread(generate, prompt)
-        return await asyncio.to_thread(self._llm.generate_fortune, prompt)
+            return await asyncio.to_thread(
+                generate,
+                prompt,
+                temperature=temperature,
+            )
+
+        return await asyncio.to_thread(
+            self._llm.generate_fortune,
+            prompt,
+            temperature=temperature,
+        )

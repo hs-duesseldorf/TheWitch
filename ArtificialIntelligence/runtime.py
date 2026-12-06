@@ -412,10 +412,35 @@ class Runtime:
 
     async def run_speech(self, request: SpeechRequest):
         scene = request.scene
+
         try:
+            print("[DEBUG] run_speech() was called", flush=True)
+            print(f"[DEBUG] Speech scene: {scene}", flush=True)
+
             text = request.content
-            text = await self.speech_pipeline.generate_text(text)
+            temperature = self.state_machine.get_temperature(scene)
+
+            print(
+                f"[DEBUG] Sending text to LLM with temperature {temperature}",
+                flush=True,
+            )
+
+            logger.info(
+                "Generating speech for scene %s with temperature %.2f",
+                scene.value,
+                temperature,
+            )
+
+            text = await self.speech_pipeline.generate_text(
+                text,
+                temperature=temperature,
+            )
+
+            print(f"[DEBUG] LLM returned: {text!r}", flush=True)
+
             text = normalize_llm_text(text)
+            self.scene_prompt_builder.remember_output(scene, text)
+
             await self.emit_ai3d_event(
                 SceneCommandEvent(
                     scene=scene,
@@ -424,30 +449,56 @@ class Runtime:
                     text=text,
                 )
             )
+
             if scene is Scene.SCENE_8_ANALYSIS:
-                await self.emit_ai3d_event(AnalysisResultEvent(text=text, scene=scene))
-            await self.speech_pipeline.play_text(text, effects=request.effects)
+                await self.emit_ai3d_event(
+                    AnalysisResultEvent(text=text, scene=scene)
+                )
+
+            await self.speech_pipeline.play_text(
+                text,
+                effects=request.effects,
+            )
+
             await self.advance_scene_after_speech(scene)
+
         except asyncio.CancelledError:
             raise
+
         except Exception as exc:
+            logger.exception(
+                "Speech failed for scene %s: %s",
+                scene.value,
+                exc,
+            )
+
             try:
                 await self.emit_ai3d_event(
-                    ErrorEvent(message=f"Speech failed for {scene.value}: {exc}")
+                    ErrorEvent(
+                        message=f"Speech failed for {scene.value}: {exc}"
+                    )
                 )
             except Exception as inner:
-                logger.error("Failed to send error event to Unreal: %s", inner)
+                logger.error(
+                    "Failed to send error event to Unreal: %s",
+                    inner,
+                )
+
             if self.state_machine.state == scene.value:
                 await asyncio.sleep(2)
                 await self.speak_scene(scene)
+
         finally:
             if self.speech_task is asyncio.current_task():
                 self.speech_task = None
                 self.speech_loop = None
+
             if self.speech_scene == scene:
                 self.speech_scene = None
+
             queued = self.queued_speech
             self.queued_speech = None
+
             if queued is not None:
                 with suppress(RuntimeError):
                     await self.start_speech(queued)
