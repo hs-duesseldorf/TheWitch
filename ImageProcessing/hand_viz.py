@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -42,6 +43,13 @@ BACKGROUND_LEARNING_RATE = 0.01
 BACKGROUND_RELEARN_RATE = 0.2
 FOREGROUND_FREEZE_RATIO = 0.02
 UNEXPLAINED_FOREGROUND_MAX_S = 2.0
+# Hand stage orientation for a camera mounted at an angle (dashboard + Unreal only, not the debug video).
+# Rotation in degrees like CSS rotate(): positive = clockwise, multiple of 90; the flip is applied after it.
+VIEW_ROTATION_DEG = int(os.environ.get("WITCH_HANDVIZ_ROTATION", "0")) % 360
+VIEW_FLIP_H = os.environ.get("WITCH_HANDVIZ_FLIP_H", "false").strip().lower() == "true"
+if VIEW_ROTATION_DEG % 90:
+    raise ValueError(f"WITCH_HANDVIZ_ROTATION must be a multiple of 90, got {VIEW_ROTATION_DEG}")
+_CV_ROTATIONS = {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
 
 
 class HandVizPublisher:
@@ -69,8 +77,9 @@ class HandVizPublisher:
             return
         self.last_publish_at = time.monotonic()
 
-        square = self._mirrored_centre_square(frame_bgr)
+        square = self._orient_image(self._mirrored_centre_square(frame_bgr))
         points = self._square_points(frame_bgr, landmarks) if landmarks is not None else []
+        points = [self._orient_point(x, y) for x, y in points]
         mask = self._silhouette_mask(square, points)
 
         self.client.send_message({"trigger": trigger.value, "points": points})
@@ -83,6 +92,25 @@ class HandVizPublisher:
         left, top = (width - side) // 2, (height - side) // 2
         square = frame_bgr[top:top + side, left:left + side]
         return cv2.flip(cv2.resize(square, (MASK_SIZE, MASK_SIZE), interpolation=cv2.INTER_AREA), 1)
+
+    @staticmethod
+    def _orient_image(square: np.ndarray) -> np.ndarray:
+        if VIEW_ROTATION_DEG:
+            square = cv2.rotate(square, _CV_ROTATIONS[VIEW_ROTATION_DEG])
+        return cv2.flip(square, 1) if VIEW_FLIP_H else square
+
+    @staticmethod
+    def _orient_point(x: float, y: float) -> list[float]:
+        # Same transform as _orient_image, on 0..1 coordinates of the square
+        if VIEW_ROTATION_DEG == 90:
+            x, y = 1.0 - y, x
+        elif VIEW_ROTATION_DEG == 180:
+            x, y = 1.0 - x, 1.0 - y
+        elif VIEW_ROTATION_DEG == 270:
+            x, y = y, 1.0 - x
+        if VIEW_FLIP_H:
+            x = 1.0 - x
+        return [round(x, 4), round(y, 4)]
 
     def _silhouette_mask(self, square_bgr: np.ndarray, points: list[list[float]]) -> np.ndarray:
         # Peek first: freeze the background while a hand (or anything larger) is in view,

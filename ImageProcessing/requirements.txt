@@ -1,7 +1,8 @@
 torch
 torchvision
 numpy
-opencv-python-headless
+opencv-python-headless<5
+opencv-contrib-python<5
 mediapipe
 Pillow
 msgspec

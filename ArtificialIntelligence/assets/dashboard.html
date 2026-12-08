@@ -404,6 +404,10 @@ const VISITS_KEY = "witch.dashboard.visits";
 const PARAMS = new URLSearchParams(location.search);
 const FORCE_DEMO = PARAMS.has("demo") || location.protocol === "file:";
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Neural panel: new pulses per second at rest, plus this much more at full activity (LLM thinking)
+const NEURAL_BASE_RATE = 12;
+const NEURAL_ACTIVITY_RATE = 60;
+const NEURAL_CASCADE_CHANCE = 0.55; // chance that an arriving pulse fires on into the next layer
 const ACCENT = "#f0c36a";
 const FG = "#f4f2ee";
 const TAU = Math.PI * 2;
@@ -1568,7 +1572,7 @@ class NeuralView {
       for (let i = 0; i < this.layers[l]; i++)
         for (let j = 0; j < this.layers[l + 1]; j++) { ctx.moveTo(...this.node(l, i)); ctx.lineTo(...this.node(l + 1, j)); }
     ctx.stroke();
-    this.spawnAcc += dt * (2 + activity * 34) * (REDUCED_MOTION ? 0.2 : 1);
+    this.spawnAcc += dt * (NEURAL_BASE_RATE + activity * NEURAL_ACTIVITY_RATE) * (REDUCED_MOTION ? 0.2 : 1);
     while (this.spawnAcc > 1) {
       this.spawnAcc--;
       const l = (Math.random() * (this.layers.length - 1)) | 0;
@@ -1577,15 +1581,23 @@ class NeuralView {
     const decay = Math.pow(0.04, dt);
     this.act.forEach((a) => a.forEach((v, i) => (a[i] = v * decay)));
     ctx.lineWidth = 1.4;
+    const cascades = [];
     this.pulses = this.pulses.filter((p) => {
       p.k += dt * 1.8;
       const a = this.node(p.l, p.i), b = this.node(p.l + 1, p.j);
       const k = Math.min(1, p.k), tail = Math.max(0, k - 0.25);
       ctx.strokeStyle = p.gold ? "rgba(240,195,106,0.8)" : "rgba(244,242,238,0.6)";
       ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], tail), lerp(a[1], b[1], tail)); ctx.lineTo(lerp(a[0], b[0], k), lerp(a[1], b[1], k)); ctx.stroke();
-      if (p.k >= 1) { this.act[p.l + 1][p.j] = 1; return false; }
+      if (p.k >= 1) {
+        this.act[p.l + 1][p.j] = 1;
+        // The receiving neuron fires on, so pulses run through the net as chains
+        if (p.l + 2 < this.layers.length && Math.random() < NEURAL_CASCADE_CHANCE)
+          cascades.push({ l: p.l + 1, i: p.j, j: (Math.random() * this.layers[p.l + 2]) | 0, k: 0, gold: p.gold });
+        return false;
+      }
       return true;
     });
+    this.pulses.push(...cascades);
     this.layers.forEach((n, l) => {
       for (let i = 0; i < n; i++) {
         const [x, y] = this.node(l, i);
