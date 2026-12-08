@@ -86,6 +86,7 @@ class SpeechPipeline:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:        
         delay = self.INITIAL_RETRY_DELAY
         try:
@@ -97,6 +98,7 @@ class SpeechPipeline:
                         await self._generate_text(
                             prompt,
                             temperature=temperature,
+                            max_tokens=max_tokens,
                         )
                     ).strip()                    
                     logger.info("Speech LLM result: chars=%d", len(text))
@@ -167,6 +169,7 @@ class SpeechPipeline:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
 
         async_generate = getattr(self._llm, "async_generate_text", None)
@@ -175,6 +178,7 @@ class SpeechPipeline:
             return await async_generate(
                 prompt,
                 temperature=temperature,
+                max_tokens=max_tokens,
             )
 
         generate = getattr(self._llm, "generate_text", None)
@@ -184,10 +188,12 @@ class SpeechPipeline:
                 generate,
                 prompt,
                 temperature=temperature,
+                max_tokens=max_tokens,
             )
 
         return await asyncio.to_thread(
             self._llm.generate_fortune,
             prompt,
             temperature=temperature,
+            max_tokens=max_tokens,
         )

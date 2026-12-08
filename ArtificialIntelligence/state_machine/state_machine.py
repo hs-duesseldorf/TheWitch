@@ -22,7 +22,8 @@ class State:
     auto_trigger: str | None = None
     is_analysis: bool = False
     hand_locked: bool = False
-    temperature: float = 0.9
+    temperature: float = 0.85
+    max_tokens: int | None = None
 
     @property
     def id(self) -> str:
@@ -43,43 +44,47 @@ class Transition:
 # -> NEW STATES HAVE TO BE ENTERED HERE!
 STATES = [
     State(Scene.SCENE_0_IDLE, "Idle"),
-    State(Scene.SCENE_1_WELCOME, "Welcome", temperatue=0.16),
+    State(Scene.SCENE_1_WELCOME, "Welcome", temperature=0.16, max_tokens=70),
     State(
-        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.14
+        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.14, max_tokens=70
     ),
-    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.12),
+    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.12, max_tokens=90),
     State(Scene.SCENE_4_AWAITING_HAND, "Awaiting hand"),
     State(
         Scene.SCENE_5_HANDSCAN,
         "Handscan",
         auto_trigger="scene_5_handscan_done",
         hand_locked=True,
-        temperature=0.1
+        temperature=0.1,
+        max_tokens=40
     ),
     State(
         Scene.SCENE_6_HAND_DETECTED,
         "Hand detected; confirming presence",
-        temperature=0.1
+        temperature=0.1,
+        max_tokens=40
     ),
     State(
         Scene.SCENE_7_HANDSCAN_DONE,
         "Handscan complete; visitor may remove hand",
         auto_trigger="scene_7_handscan_done_done",
-        temperature=0.1
+        temperature=0.1,
+        max_tokens=45
     ),
     State(
         Scene.SCENE_8_ANALYSIS,
         "Analysis",
         auto_trigger="scene_8_analysis_done",
         is_analysis=True,
-        temperature=0.52
+        temperature=0.52,
+        max_tokens=240
     ),
-    State(Scene.SCENE_9_OUTRO, "Outro", temperatue=0.18),
-    State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away"),
-    State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted"),
-    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand"),
-    State(Scene.DEBUG_NOT_FULLY_IN_VIEW, "Debug: hand not fully in view"),
-    State(Scene.DEBUG_GASLIGHT, "Debug: gaslight"),
+    State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.18, max_tokens=75),
+    State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away", max_tokens=50),
+    State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted", max_tokens=50),
+    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", max_tokens=50),
+    State(Scene.DEBUG_NOT_FULLY_IN_VIEW, "Debug: hand not fully in view", max_tokens=50),
+    State(Scene.DEBUG_GASLIGHT, "Debug: gaslight", max_tokens=50),
 ]
 
 
@@ -320,6 +325,10 @@ class StateMachine:
     def get_temperature(self, scene):
         state_id = scene.value if isinstance(scene, Scene) else scene
         return self._get_state_def(state_id).temperature
+
+    def get_max_tokens(self, scene):
+        state_id = scene.value if isinstance(scene, Scene) else scene
+        return self._get_state_def(state_id).max_tokens
 
     def _get_state_def(self, state: str | None) -> State:
         return self._defs.get(

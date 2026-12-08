@@ -41,6 +41,7 @@ class LLMClient:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
         started_at = time.perf_counter()
         logger.info(
@@ -55,7 +56,7 @@ class LLMClient:
             attempt += 1
             try:
                 data = self._client.chat(
-                    **self._request_args(prompt, stream=False, temperature=temperature)
+                    **self._request_args(prompt, stream=False, temperature=temperature, max_tokens=max_tokens)
                 )
                 break
             except Exception:
@@ -142,14 +143,16 @@ class LLMClient:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
-        return self.generate(prompt, temperature=temperature)
+        return self.generate(prompt, temperature=temperature, max_tokens=max_tokens,)
 
     async def async_generate(
         self,
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:        
         started_at = time.perf_counter()
         logger.info(
@@ -164,7 +167,7 @@ class LLMClient:
             attempt += 1
             try:
                 data = await self._async_client.chat(
-                    **self._request_args(prompt, stream=False, temperature=temperature)
+                    **self._request_args(prompt, stream=False, temperature=temperature, max_tokens=max_tokens,)
                 )
                 break
             except Exception:
@@ -193,8 +196,9 @@ class LLMClient:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
-        return await self.async_generate(prompt, temperature=temperature)
+        return await self.async_generate(prompt, temperature=temperature, max_tokens=max_tokens,)
 
 
     def generate_fortune(
@@ -202,16 +206,18 @@ class LLMClient:
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
-        return self.generate_text(prompt, temperature=temperature)
+        return self.generate_text(prompt, temperature=temperature, max_tokens=max_tokens,)
 
     async def async_generate_fortune(
         self,
         prompt: str,
         *,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
-        return await self.async_generate_text(prompt, temperature=temperature)
+        return await self.async_generate_text(prompt, temperature=temperature, max_tokens=max_tokens,)
 
     def _messages(self, prompt: str):
         return [{"role": "user", "content": prompt}]
@@ -222,6 +228,7 @@ class LLMClient:
         *,
         stream: bool,
         temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> dict:        
         # Read the environment already loaded by the AI application.
         # Defaults intentionally preserve the original client's settings.
@@ -262,6 +269,16 @@ class LLMClient:
                 )
 
             options["temperature"] = temperature
+        
+        if max_tokens is not None:
+            if isinstance(max_tokens, bool) or not isinstance(max_tokens, int):
+                raise ValueError("max_tokens muss eine Ganzzahl sein.")
+
+            if max_tokens <= 0:
+                raise ValueError("max_tokens muss größer als 0 sein.")
+
+            options["num_predict"] = max_tokens
+
         if not 0 <= options["top_p"] <= 1:
             raise ValueError("WITCH_LLM_TOP_P muss zwischen 0 und 1 liegen.")
         if options["repeat_penalty"] < 0:

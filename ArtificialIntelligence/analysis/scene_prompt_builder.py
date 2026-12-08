@@ -20,7 +20,9 @@ SYSTEM_PROMPT = (
     "Gib ausschließlich die fertige deutsche Sprechzeile aus.\n"
     "\n"
     "INHALT:\n"
-    "- Das unveränderliche Szenenziel und die gemeinsamen Inhalte der Referenzbeispiele sind deine inhaltliche Grundlage.\n"
+    "- Das unveränderliche Szenenziel bestimmt, WAS inhaltlich gesagt werden muss.\n"
+    "- Die Referenzbeispiele dienen ausschließlich als Orientierung für Tonfall, Sprachstil und Atmosphäre.\n"
+    "- Übernimm keine zusätzlichen Informationen aus den Beispielen, die nicht zum aktuellen Szenenziel gehören.\n"  
     "- Bewahre alle für die Szene notwendigen konkreten Handlungsanweisungen.\n"
     "- Behalte Reihenfolge, Handseite, Position und Zeitpunkt bei.\n"
     "- Erfinde keine weiteren Beobachtungen, Lebensereignisse, Beziehungen oder Beschwerden.\n"
@@ -51,6 +53,9 @@ SYSTEM_PROMPT = (
     "- Schreibe natürliches, vollständiges Deutsch.\n"
     "- Gib keine Kommentare über die Textgenerierung oder den Schreibprozess aus.\n"
     "- Prüfe Grammatik und Zeichensetzung vor der Ausgabe.\n"
+    "- Beende die Aussage immer mit einem vollständigen Satz.\n"
+    "- Beginne keine neue Aussage, wenn der verfügbare Ausgaberahmen dafür nicht ausreicht.\n"
+    "- Priorisiere eine kürzere, vollständige Aussage gegenüber einer längeren, unvollständigen Aussage.\n"
     "/no_think\n"
 )
 

@@ -419,9 +419,11 @@ class Runtime:
 
             text = request.content
             temperature = self.state_machine.get_temperature(scene)
+            max_tokens = self.state_machine.get_max_tokens(scene)
 
             print(
-                f"[DEBUG] Sending text to LLM with temperature {temperature}",
+                f"[DEBUG] Sending text to LLM: "
+                f"temperature={temperature}, max_tokens={max_tokens}",
                 flush=True,
             )
 
@@ -434,6 +436,7 @@ class Runtime:
             text = await self.speech_pipeline.generate_text(
                 text,
                 temperature=temperature,
+                max_tokens=max_tokens,
             )
 
             print(f"[DEBUG] LLM returned: {text!r}", flush=True)
