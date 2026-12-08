@@ -182,6 +182,39 @@ ws://<AI-machine-LAN-IP>:8081/ws/ai-3d
 `/ws/ai-3d` carries `scene_command`, `analysis_started`, `analysis_result`, and `error` events.
 Unreal can acknowledge the currently pending AI event with `{"type":"event_done"}`.
 
+## 11. Dashboard
+
+Read-only showcase screen (`ArtificialIntelligence/assets/dashboard.html`) for the second monitor.
+The mode is fixed by how it is opened and never switches on its own:
+
+| Opened via | Mode (top right) |
+|---|---|
+| `ai` (`http://…:8080/dashboard`) | **LIVE**: flow, visits and speech come only from the runtime |
+| the file itself or `?demo` | **SIMULATION**: complete visits are played back, nothing is started |
+
+### Live (with `ai` running)
+
+```text
+http://localhost:8080/dashboard
+```
+
+From another PC: `http://<AI-machine-LAN-IP>:8080/dashboard`. Press `F11` for fullscreen.
+The dashboard can be opened before the first guest arrives: it waits in the idle scene and stays live,
+also if the runtime is briefly unreachable. If a source is missing (camera, hand tracking, LLM/TTS, GPU values),
+the panel shows animated placeholders instead of staying empty.
+
+### Offline (dashboard only)
+
+No `ai`, `ip`, LLM or TTS and no internet needed. Open the file directly, everything is simulated.
+
+Windows (Terminal, NOT PowerShell):
+
+```bat
+start chrome --new-window --start-fullscreen "file:///<repo>/ArtificialIntelligence/assets/dashboard.html"
+```
+
+Or double-click `ArtificialIntelligence/assets/dashboard.html`. With `ai` running, `http://localhost:8080/dashboard?demo` forces the simulation as well.
+
 ## Useful Commands
 
 ### Check GPU usage

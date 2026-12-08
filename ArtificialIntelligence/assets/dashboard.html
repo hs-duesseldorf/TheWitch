@@ -394,7 +394,7 @@ const SYSTEM_POLL_MS = 1500;
 const FETCH_TIMEOUT_MS = 2500;
 const RECONNECT_MS = 1500;
 const PROBE_RETRY_MS = 4000;
-const FAILURES_BEFORE_DEMO = 3;
+const FAILURES_BEFORE_OFFLINE = 3;
 const SIGNAL_TIMEOUT_MS = 2500;
 const SYSTEM_STALE_MS = 5000;
 const TICKER_MAX = 7;
@@ -408,6 +408,10 @@ const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NEURAL_BASE_RATE = 12;
 const NEURAL_ACTIVITY_RATE = 60;
 const NEURAL_CASCADE_CHANCE = 0.55; // chance that an arriving pulse fires on into the next layer
+// Live mode: panels whose source is not connected show placeholders instead of staying empty
+const GHOST_HAND_CYCLE_MS = 12000; // hand enters, aligns, is scanned, leaves
+const PLACEHOLDER_MEASURE_MS = 9000; // a simulated measurement is replaced this often
+const PLACEHOLDER_TEXT_GAP_MS = 6000; // silence before the next placeholder sentence
 const ACCENT = "#f0c36a";
 const FG = "#f4f2ee";
 const TAU = Math.PI * 2;
@@ -485,8 +489,9 @@ function analyseHand(lengths) {
 /* ===================== store ===================== */
 class Store {
   constructor() {
-    this.mode = "demo";
-    this.synced = true;
+    // fixed for the whole session: opened as a file (or ?demo) = simulation, served by ai = live
+    this.mode = FORCE_DEMO ? "demo" : "live";
+    this.synced = FORCE_DEMO;
     this.scene = "scene_0_idle";
     this.sceneSince = now();
     this.lastMain = "scene_0_idle";
@@ -510,15 +515,6 @@ class Store {
   onChange(fn) { this.listeners.add(fn); }
   emit() { this.listeners.forEach((fn) => fn(this)); }
 
-  setMode(mode) {
-    if (mode === this.mode) return;
-    this.mode = mode;
-    this.synced = mode === "demo";
-    this.hand = { ring: "off", scan: 0, points: [], at: 0 };
-    this.measure = null;
-    this.pushEvent("SYSTEM", mode === "live" ? "Runtime verbunden" : "Simulation aktiv");
-    this.emit();
-  }
   setScene(scene) {
     if (!scene || (MAIN_INDEX[scene] === undefined && !isDebug(scene))) return;
     const first = !this.synced; // the first scene after connecting is a sync, not a transition
@@ -541,8 +537,8 @@ class Store {
     if (this.mode !== "live") return;
     try { localStorage.setItem(VISITS_KEY, String(this.visits.live)); } catch { /* storage blocked: counter lives in memory only */ }
   }
-  setMeasure(lengths, vector, hand) {
-    this.measure = { lengths, vector: vector ?? [], hand, result: analyseHand(lengths), at: now() };
+  setMeasure(lengths, vector, hand, simulated = false) {
+    this.measure = { lengths, vector: vector ?? [], hand, result: analyseHand(lengths), at: now(), simulated };
     this.emit();
   }
   say(text) {
@@ -660,11 +656,12 @@ class LiveLink {
     try {
       const info = await getJson("/api/state_info");
       this.failures = 0;
-      this.store.setMode("live");
+      if (!this.connected) { this.connected = true; this.store.pushEvent("SYSTEM", "Runtime verbunden"); }
       this.store.setScene(info.current_scene);
     } catch {
       this.failures++;
-      if (this.failures >= FAILURES_BEFORE_DEMO) this.store.setMode("demo");
+      // stays live: the dashboard never switches to the simulation on its own
+      if (this.connected && this.failures >= FAILURES_BEFORE_OFFLINE) { this.connected = false; this.store.pushEvent("SYSTEM", "Runtime nicht erreichbar"); }
     }
     setTimeout(() => this.poll(), POLL_MS);
   }
@@ -737,25 +734,42 @@ class LiveLink {
 }
 
 /* ===================== demo ===================== */
+// Same structure as a real reading (hand_analyzer: dominant, second, relation, weakest), about 400 characters
 const READINGS = [
-  "In deiner Hand herrscht das Wasser. Du fließt um Hindernisse herum, statt gegen sie anzurennen. Doch das Metall in dir ist schwach: Setze dir Grenzen, bevor andere es für dich tun.",
-  "Das Feuer brennt hell in deinen Linien. Du entflammst andere, wo du auch hingehst. Hüte dich nur, dich selbst zu verzehren, denn das Wasser in dir ist leise geworden.",
-  "Holz trägt deine Hand. Du wächst langsam, aber unaufhaltsam dem Licht entgegen. Die Erde unter dir ist dünn. Suche dir einen Ort, an dem du Wurzeln schlagen kannst.",
+  "In deiner Hand herrscht das Wasser. Du fließt um Hindernisse herum, statt gegen sie anzurennen, und findest Wege, wo andere nur Mauern sehen. Neben dem Wasser regt sich das Holz: Aus deiner Ruhe wächst etwas Neues. Das Wasser nährt dieses Holz, also gib deinen Ideen Zeit. Doch das Metall in dir ist schwach. Setze dir Grenzen, bevor andere es für dich tun.",
+  "Das Feuer brennt hell in deinen Linien. Du entflammst andere, wo auch immer du hingehst, und deine Begeisterung steckt an. Hinter dem Feuer steht die Erde, die dir Halt gibt, wenn die Flammen zu hoch schlagen. Das Feuer nährt diese Erde, aus deinem Mut wird Beständigkeit. Hüte dich nur, dich selbst zu verzehren, denn das Wasser in dir ist leise geworden.",
+  "Holz trägt deine Hand. Du wächst langsam, aber unaufhaltsam dem Licht entgegen, und gibst nicht auf, wenn der Wind dreht. An deiner Seite brennt ein kleines Feuer, das deine Pläne wärmt. Das Holz nährt dieses Feuer, also teile, was du erschaffst. Die Erde unter dir aber ist dünn. Suche dir einen Ort, an dem du Wurzeln schlagen kannst.",
 ];
+// Durations in seconds [min, max], estimated: base sentences in package.json at ~13 characters/s,
+// LLM answer 3–11 s, event stability 2 s, scan ~5 s, plus the guest walking, sitting down and moving the hand.
+// One visit takes about 2 minutes, plus the pause until the next guest.
 const DEMO_STEPS = [
-  { scene: "scene_0_idle", hold: 5000 },
-  { scene: "scene_1_welcome", ev: ["PERSON", "person_detected"], text: "Ich spüre deine Nähe. Setz dich mir gegenüber." },
-  { scene: "scene_2_seated", ev: ["PERSON", "person_seated"], text: "Atme einmal tief ein und lass deine Anspannung los." },
-  { scene: "scene_3_intro", text: "Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Licht und Schatten. Heute lese ich deine Hand." },
-  { scene: "scene_4_awaiting_hand", text: "Lege deine Hand vollständig in den Stein und halte sie ruhig.", hold: 4200 },
-  { scene: "scene_debug_shot_2_hand_tilted", ev: ["HAND", "hand_tilted · right"], hand: "tilted", text: "Lege deine Hand flach hin. Deine Handfläche soll ruhig nach oben zeigen.", oddOnly: true },
-  { scene: "scene_4_awaiting_hand", text: "Gut so. Lege sie nun ganz flach in den Stein.", oddOnly: true, hold: 3000 },
-  { scene: "scene_5_handscan", ev: ["HAND", "hand_detected · right"], hand: "open", scanStart: true, text: "Ich erkenne die ersten Zeichen in deiner Hand. Bewege sie jetzt nicht mehr.", hold: 5200 },
-  { scene: "scene_6_hand_detected", ev: ["HAND", "hand_detected · right"], hand: "open", measure: true, hold: 1800 },
-  { scene: "scene_7_handscan_done", hand: "open", text: "Deine Zeichen sind erfasst. Du kannst deine Hand aus dem Stein lösen." },
-  { scene: "scene_8_analysis", ev: ["HAND", "hand_absent"], reading: true },
-  { scene: "scene_9_outro", text: "Für diesen Augenblick ist deine Deutung vollbracht. Dein weiterer Weg gehört dir." },
-  { scene: "scene_0_idle", ev: ["PERSON", "person_absent"], hold: 3000 },
+  { scene: "scene_0_idle", ev: ["PERSON", "person_absent"], dur: [15, 45] },
+  { scene: "scene_1_welcome", ev: ["PERSON", "person_detected"], text: "Ich spüre deine Nähe. Setz dich mir gegenüber.", dur: [9, 16] },
+  { scene: "scene_2_seated", ev: ["PERSON", "person_seated"], text: "Atme einmal tief ein und lass deine Anspannung los.", dur: [6, 10] },
+  { scene: "scene_3_intro", text: "Ich bin die Hexe dieses Ortes. Was anderen verborgen bleibt, zeigt sich mir in Zeichen, Licht und Schatten. Heute lese ich deine Hand.", dur: [15, 22] },
+  { scene: "scene_4_awaiting_hand", text: "Lege deine Hand vollständig in den Stein und halte sie ruhig.", dur: [6, 12] },
+  { scene: "scene_debug_shot_2_hand_tilted", chance: 0.25, ev: ["HAND", "hand_tilted · right"], hand: "tilted", text: "Lege deine Hand flach hin. Deine Handfläche soll ruhig nach oben zeigen.", dur: [8, 13] },
+  { scene: "scene_debug_shot_3_hand_wrong_side", chance: 0.2, ev: ["HAND", "hand_wrong_side · right"], hand: "back", text: "Zeig mir deine offene Handfläche statt deines Handrückens.", dur: [8, 12] },
+  { scene: "scene_debug_shot_4_hand_not_fully_in_view", chance: 0.15, ev: ["HAND", "hand_not_fully_in_view · right"], hand: "partial", text: "Ich kann deine Hand noch nicht vollständig sehen. Lege sie ganz flach in den Stein.", dur: [8, 13] },
+  { scene: "scene_4_awaiting_hand", afterFix: true, text: "Gut so. Lege sie nun ganz flach in den Stein.", dur: [3, 6] },
+  { scene: "scene_5_handscan", ev: ["HAND", "hand_detected · right"], hand: "open", scanStart: true, text: "Ich erkenne die ersten Zeichen in deiner Hand. Bewege sie jetzt nicht mehr.", dur: [7, 10] },
+  { scene: "scene_6_hand_detected", ev: ["HAND", "hand_detected · right"], hand: "open", measure: true, dur: [1.5, 3] },
+  { scene: "scene_7_handscan_done", hand: "open", text: "Deine Zeichen sind erfasst. Du kannst deine Hand aus dem Stein lösen.", dur: [6, 9] },
+  { scene: "scene_8_analysis", ev: ["HAND", "hand_absent"], reading: true, think: [3, 11], dur: [0, 0] },
+  { scene: "scene_9_outro", text: "Für diesen Augenblick ist deine Deutung vollbracht. Dein weiterer Weg gehört dir.", dur: [8, 14] },
+];
+/** Random value in [min, max], clustered around the middle: most durations differ by a few seconds only. */
+const spread = ([min, max]) => min + (max - min) * (Math.random() + Math.random()) / 2;
+const PLACEHOLDER_TEXTS = [
+  ...READINGS,
+  "Die Erde trägt deine Hand. Du bist der Fels, an dem sich andere festhalten. Vergiss nicht, dass auch ein Fels manchmal Regen braucht.",
+  "Metall glänzt in deinen Linien. Du trennst klar zwischen wichtig und unwichtig. Doch das Holz in dir wartet darauf, wieder wachsen zu dürfen.",
+  "Ich spüre deine Nähe. Setz dich mir gegenüber.",
+  "Lege deine Hand vollständig in den Stein und halte sie ruhig.",
+  "Ich erkenne die ersten Zeichen in deiner Hand. Bewege sie jetzt nicht mehr.",
+  "Fünf Elemente wohnen in jeder Hand. Nur eines spricht am lautesten.",
+  "Für diesen Augenblick ist deine Deutung vollbracht. Dein weiterer Weg gehört dir.",
 ];
 // Right open palm, normalized image coordinates (MediaPipe order)
 const HAND_TEMPLATE = [
@@ -778,32 +792,40 @@ class DemoDirector {
     this.scanStart = 0;
   }
   update(t) {
-    if (this.store.mode !== "demo") { this.active = false; return; }
+    if (this.store.mode !== "demo") { this.active = false; this.fillGaps(t); return; }
     if (!this.active) {
       this.active = true; this.index = -1; this.stepEnd = 0;
-      if (!this.store.measure) this.store.setMeasure(...this.fakeMeasure()); // never start with an empty element panel
+      if (!this.store.measure) this.store.setMeasure(...this.fakeMeasure(), true); // never start with an empty element panel
     }
-    if (t >= this.stepEnd) this.next(t);
+    this.run(t);
     this.animateHand(t);
+  }
+  run(t) {
+    if (this.pending && t >= this.pending.at) { this.store.say(this.pending.text); this.pending = null; }
+    if (t >= this.stepEnd) this.next(t);
   }
   next(t) {
     let step;
     do {
       this.index = (this.index + 1) % DEMO_STEPS.length;
-      if (this.index === 0) this.cycle++;
+      if (this.index === 0) { this.cycle++; this.fixed = false; }
       step = DEMO_STEPS[this.index];
-    } while (step.oddOnly && this.cycle % 2 === 0);
+    } while ((step.chance && Math.random() >= step.chance) || (step.afterFix && !this.fixed));
+    if (step.chance) this.fixed = true;
     const s = this.store;
     if (step.ev) s.pushEvent(...step.ev);
     s.setScene(step.scene);
-    if (step.measure) s.setMeasure(...this.fakeMeasure());
+    if (step.measure) s.setMeasure(...this.fakeMeasure(), true);
     const text = step.reading ? READINGS[this.cycle % READINGS.length] : step.text;
-    if (text) s.say(text);
+    // the language model thinks first, then the witch speaks
+    const think = step.think ? spread(step.think) * 1000 : 0;
+    this.pending = null;
+    if (think) { s.genUntil = t + think; this.pending = { at: t + think, text }; } else if (text) s.say(text);
     if (step.scanStart) this.scanStart = t;
     const nextMode = step.hand ?? null;
     if (nextMode !== this.handMode) { this.handMode = nextMode; this.handSince = t; }
-    const speak = text ? (text.length / CHARS_PER_SECOND) * 1000 + 1500 : 0;
-    this.stepEnd = t + Math.max(step.hold ?? 0, speak, 1500);
+    const speak = text ? (text.length / CHARS_PER_SECOND) * 1000 + 1200 : 0;
+    this.stepEnd = t + Math.max(spread(step.dur) * 1000, think + speak, 1500);
   }
   fakeMeasure() {
     const r = () => Math.random();
@@ -830,20 +852,51 @@ class DemoDirector {
     else if (prompt) ring = present && this.handMode === "open" ? "green" : "red";
     s.hand = { ring, scan, points: present ? this.pose(t) : [], at: t };
   }
-  pose(t) {
+  /** Live mode: fills panels whose source is silent; real data always wins. */
+  fillGaps(t) {
+    const s = this.store;
+    if (t - s.signals.handvizAt > SIGNAL_TIMEOUT_MS) s.hand = this.ghostHand(t);
+    if (!s.measure || (s.measure.simulated && t - s.measure.at > PLACEHOLDER_MEASURE_MS)) s.setMeasure(...this.fakeMeasure(), true);
+    const silentFor = s.speech ? t - (s.speech.start + s.speech.duration) : Infinity;
+    // during a real run only the runtime speaks; placeholders fill the idle scene or a missing AI link
+    const idle = s.scene === "scene_0_idle" || !s.signals.ai3dAt;
+    if (idle && silentFor > PLACEHOLDER_TEXT_GAP_MS) s.say(this.pickText());
+  }
+  pickText() {
+    let text;
+    do text = PLACEHOLDER_TEXTS[(Math.random() * PLACEHOLDER_TEXTS.length) | 0];
+    while (text === this.lastText);
+    this.lastText = text;
+    return text;
+  }
+  /** Simulated hand: enters wobbling, settles, is scanned, leaves an imprint. */
+  ghostHand(t) {
+    const c = t % GHOST_HAND_CYCLE_MS, start = t - c;
+    const enter = 1000, aligned = 3200, scanned = 8200, leave = 9800;
+    if (c < enter) return { ring: "off", scan: 0, points: [], at: t };
+    const mode = c < aligned ? "tilted" : "open";
+    const points = c < leave + 900 ? this.pose(t, mode, start + enter, c >= leave ? start + leave : null) : [];
+    const scan = clamp((c - aligned) / (scanned - aligned), 0, 1);
+    const ring = c < aligned ? "red" : c < leave ? "green" : "off";
+    return { ring, scan, points, at: t };
+  }
+  pose(t, mode = this.handMode, since = this.handSince, leaveAt = null) {
     const sec = t / 1000;
-    const ease = 1 - Math.pow(1 - clamp((t - this.handSince) / 900, 0, 1), 3);
-    const tilted = this.handMode === "tilted";
+    const out = leaveAt ? Math.pow(clamp((t - leaveAt) / 900, 0, 1), 3) : 0;
+    const ease = Math.min(1 - Math.pow(1 - clamp((t - since) / 900, 0, 1), 3), 1 - out);
+    const tilted = mode === "tilted";
+    const mirror = mode === "back" ? -1 : 1; // back of the hand: thumb on the other side
+    const slip = mode === "partial" ? 0.2 : 0; // hand not fully inside the stone
     const rot = (tilted ? 0.32 : 0.04) * Math.sin(sec * 0.7) + (tilted ? 0.25 : 0);
     const squash = tilted ? 0.72 : 1;
     const breathe = 1 + 0.012 * Math.sin(sec * 1.6);
     const dx = 0.012 * Math.sin(sec * 0.53);
-    const dy = 0.01 * Math.sin(sec * 0.71) + (1 - ease) * 0.35;
+    const dy = 0.01 * Math.sin(sec * 0.71) + (1 - ease) * 0.35 + slip;
     const cx = 0.5, cy = 0.58, outY = 0.47, size = 0.9;
     const cos = Math.cos(rot), sin = Math.sin(rot);
     return HAND_TEMPLATE.map(([x, y], i) => {
       const curl = FINGER_TIPS.includes(i) ? 0.006 * Math.sin(sec * 2.1 + i) : 0;
-      const px = (x - cx) * squash * breathe * size;
+      const px = (x - cx) * squash * breathe * size * mirror;
       const py = (y - cy + curl) * breathe * size;
       return [cx + px * cos - py * sin + dx, outY + px * sin + py * cos + dy];
     });
@@ -1207,7 +1260,7 @@ class HandScan {
     $("handPct").innerHTML = `${pct}<span>%</span>`;
     $("handPct").classList.toggle("done", pct >= 100);
     const meta = $("camMeta");
-    meta.textContent = s.mode === "demo" ? "Kamera simuliert" : camLive ? `Kamera ${s.cameraFps} fps` : "Kamera –";
+    meta.textContent = s.mode === "demo" || !camLive ? "Kamera simuliert" : `Kamera ${s.cameraFps} fps`;
     meta.classList.toggle("on", s.mode === "live" && camLive);
   }
 }
@@ -1245,8 +1298,8 @@ class ElementsView {
   paint() {
     const s = this.store;
     const m = s.measure;
-    $("elMeta").textContent = !m ? (s.mode === "live" ? "keine Messung" : "simuliert") : s.mode === "live" ? "live" : "simuliert";
-    $("elMeta").classList.toggle("on", !!m && s.mode === "live");
+    $("elMeta").textContent = !m ? (s.mode === "live" ? "keine Messung" : "simuliert") : s.mode === "live" && !m.simulated ? "live" : "simuliert";
+    $("elMeta").classList.toggle("on", !!m && s.mode === "live" && !m.simulated);
     if (!m || m === this.painted) return;
     this.painted = m;
     const r = m.result;
@@ -1354,13 +1407,14 @@ class ModelsView {
     this.lastPaint = t;
     const real = this.realGpu(t);
     const set = (id, value, unit) => { $(id).innerHTML = `${value}<small>${unit}</small>`; };
-    const util = real ? (real.utilization ?? 0) / 100 : this.gpu;
+    const util = real?.utilization != null ? real.utilization / 100 : this.gpu;
     set("statGpu", Math.round(util * 100), "%");
     $("gpuBar").style.transform = `scaleX(${clamp(util, 0, 1)})`;
     if (real) {
-      set("statVram", real.memory_used_mb != null ? deNum(real.memory_used_mb / 1024, 1) : "–", real.memory_total_mb ? `/${Math.round(real.memory_total_mb / 1024)} GB` : "GB");
-      set("statTemp", real.temperature_c != null ? Math.round(real.temperature_c) : "–", "°C");
-      set("statPow", real.power_w != null ? Math.round(real.power_w) : "–", "W");
+      // fields the driver does not report stay simulated
+      set("statVram", deNum(real.memory_used_mb != null ? real.memory_used_mb / 1024 : 9.4 + this.gpu * 2.1, 1), real.memory_total_mb ? `/${Math.round(real.memory_total_mb / 1024)} GB` : "/24 GB");
+      set("statTemp", Math.round(real.temperature_c ?? 46 + this.gpu * 26), "°C");
+      set("statPow", Math.round(real.power_w ?? 70 + this.gpu * 210), "W");
       $("gpuName").textContent = String(real.name ?? "GPU").replace(/^NVIDIA\s+/i, "");
     } else {
       set("statVram", deNum(9.4 + this.gpu * 2.1, 1), "/24 GB");
@@ -1372,7 +1426,7 @@ class ModelsView {
     $("sysMeta").classList.toggle("on", !!real);
     $("statTps").textContent = deNum(this.tps, 1);
     $("statTps").classList.toggle("hot", generating);
-    set("statLat", s.latency ?? "–", "ms");
+    set("statLat", s.latency ?? Math.round(420 + this.gpu * 300), "ms");
   }
 }
 
