@@ -44,11 +44,11 @@ class Transition:
 # -> NEW STATES HAVE TO BE ENTERED HERE!
 STATES = [
     State(Scene.SCENE_0_IDLE, "Idle"),
-    State(Scene.SCENE_1_WELCOME, "Welcome", temperature=0.16, max_tokens=70),
+    State(Scene.SCENE_1_WELCOME, "Welcome", temperature=0.12, max_tokens=65),
     State(
-        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.14, max_tokens=70
+        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.11, max_tokens=60
     ),
-    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.12, max_tokens=90),
+    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.11, max_tokens=85),
     State(Scene.SCENE_4_AWAITING_HAND, "Awaiting hand"),
     State(
         Scene.SCENE_5_HANDSCAN,
@@ -79,11 +79,11 @@ STATES = [
         temperature=0.52,
         max_tokens=240
     ),
-    State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.18, max_tokens=75),
-    State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away", max_tokens=50),
-    State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted", max_tokens=50),
-    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", max_tokens=50),
-    State(Scene.DEBUG_NOT_FULLY_IN_VIEW, "Debug: hand not fully in view", max_tokens=50),
+    State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.18, max_tokens=70),
+    State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away", max_tokens=45),
+    State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted", temperature=0.5, max_tokens=50),
+    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", temperature=0.6, max_tokens=45),
+    State(Scene.DEBUG_NOT_FULLY_IN_VIEW, "Debug: hand not fully in view", temperature=0.6, max_tokens=45),
     State(Scene.DEBUG_GASLIGHT, "Debug: gaslight", max_tokens=50),
 ]
 

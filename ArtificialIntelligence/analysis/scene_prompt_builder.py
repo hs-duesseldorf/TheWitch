@@ -75,6 +75,7 @@ SCENE_GOALS: dict[str, str] = {
     "scene_2_seated": (
         "Begrüße die bereits sitzende Person kurz und leite zur folgenden Einführung über. "
         "Fordere sie noch nicht auf, etwas mit dem Stein oder ihrer Hand zu tun."
+        "Zu diesem Zeitpunkt sitzt die Person bereits, also fordere sie nicht auf sich zu setzen."
     ),
     "scene_3_intro": (
         "Erkläre der Person, dass sie ihre eigene Hand vollständig in den Stein legen soll. "
@@ -109,10 +110,13 @@ SCENE_GOALS: dict[str, str] = {
     ),
     "scene_debug_wrong_side": (
         "Erkläre, dass die falsche Seite der Hand zu sehen ist, und bitte die Person, die Handfläche zu zeigen."
+        "Erwähne nur, dass die Hand bewegt oder gedreht werden soll, und NICHT die gesamte Person sich neu ausrichten muss."
     ),
     "scene_debug_not_fully_in_view": (
         "Erkläre, dass die Hand noch nicht vollständig zu sehen ist, und bitte die Person, "
         "sie vollständig in den vorgesehenen Bereich des Steins zu legen."
+        "Die gesamte Handfläche muss zu sehen sein, rede also von der Handfläche."
+        "Erwähne niemals den Handrücken, sag nur, dass die Handfläche nicht ganz zu sehen ist."
     ),
 }
 
