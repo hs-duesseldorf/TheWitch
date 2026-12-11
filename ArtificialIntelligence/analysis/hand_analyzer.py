@@ -233,6 +233,43 @@ class HandAnalyzer:
             f"{_HAND_ANALYSIS_SYSTEM_PROMPT}\n"
             f"Beobachtung: {trigger}. Gesehene Hand: {hand}. {base_texts}"
         )
+    
+    def build_prompt_for_element(self, element: str) -> str | None:
+        """
+        Builds an analysis prompt for a randomly selected element.
+        This is used when no valid hand was detected within the timeout.
+        """
+
+        if element not in ELEMENTS:
+            logger.error("Invalid fallback element: %s", element)
+            return None
+
+        other_elements = [item for item in ELEMENTS if item != element]
+
+        result = {
+            "dominant_element": element,
+            "second_element": other_elements[0],
+            "weakest_element": other_elements[1],
+            "is_border_hand": False,
+        }
+
+        base_texts = _get_base_texts(result)
+
+        if not base_texts:
+            logger.error(
+                "No fallback analysis texts found for element: %s",
+                element,
+            )
+            return None
+
+        return (
+            f"{_HAND_ANALYSIS_SYSTEM_PROMPT}\n"
+            "Es wurde keine gültige Hand erkannt. "
+            "Verwende deshalb die folgende zufällige Elementauswahl "
+            "als Grundlage der Deutung. "
+            "Behaupte nicht, dass du Handmerkmale gemessen hast. "
+            f"{base_texts}"
+        )
 
     # Converts the detected hand identifier into a readable label
     # Includes a fall back if it fails to identify the hand as either left or right.

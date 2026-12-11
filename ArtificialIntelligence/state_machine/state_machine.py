@@ -204,6 +204,41 @@ TRANSITIONS = [
     Transition(
         "scene_8_analysis_done", Scene.SCENE_8_ANALYSIS.value, Scene.SCENE_9_OUTRO.value
     ),
+    Transition(
+        "handscan_timeout",
+        Scene.SCENE_5_HANDSCAN.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.SCENE_6_HAND_DETECTED.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.DEBUG_HAND_PULLED_AWAY.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.DEBUG_HAND_TILTED.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.DEBUG_WRONG_SIDE.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.DEBUG_NOT_FULLY_IN_VIEW.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
+    Transition(
+        "handscan_timeout",
+        Scene.SCENE_4_AWAITING_HAND.value,
+        Scene.SCENE_8_ANALYSIS.value,
+    ),
 ]
 
 
