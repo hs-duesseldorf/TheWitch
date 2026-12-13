@@ -46,9 +46,9 @@ STATES = [
     State(Scene.SCENE_0_IDLE, "Idle"),
     State(Scene.SCENE_1_WELCOME, "Welcome", temperature=0.12, max_tokens=65),
     State(
-        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.11, max_tokens=60
+        Scene.SCENE_2_SEATED, "Seated greeting", auto_trigger="scene_2_seated_done", temperature=0.21, max_tokens=60
     ),
-    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.11, max_tokens=85),
+    State(Scene.SCENE_3_INTRO, "Witch intro", auto_trigger="scene_3_intro_done", temperature=0.21, max_tokens=85),
     State(Scene.SCENE_4_AWAITING_HAND, "Awaiting hand"),
     State(
         Scene.SCENE_5_HANDSCAN,
@@ -79,10 +79,10 @@ STATES = [
         temperature=0.52,
         max_tokens=240
     ),
-    State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.18, max_tokens=70),
+    State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.28, max_tokens=70),
     State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away", max_tokens=45),
     State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted", temperature=0.5, max_tokens=50),
-    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", temperature=0.6, max_tokens=45),
+    State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", temperature=0.7, max_tokens=45),
     State(Scene.DEBUG_NOT_FULLY_IN_VIEW, "Debug: hand not fully in view", temperature=0.6, max_tokens=45),
     State(Scene.DEBUG_GASLIGHT, "Debug: gaslight", max_tokens=50),
 ]

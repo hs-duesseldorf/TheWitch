@@ -54,7 +54,9 @@ def normalize_llm_text(text: str) -> str:
     normalized = re.sub(r"\s+([.,!?;:])", r"\1", normalized)
     normalized = re.sub(r"([.,!?;:]){2,}", r"\1", normalized)
     if normalized and normalized[-1] not in ".!?":
-        normalized = f"{normalized}."
+        # Abgebrochene Antwort (max_tokens): auf den letzten vollständigen Satz kürzen statt ein halbes Wort vorzulesen.
+        last_end = max(normalized.rfind(mark) for mark in ".!?")
+        normalized = normalized[: last_end + 1] if last_end > 0 else f"{normalized}."
     return normalized
 
 

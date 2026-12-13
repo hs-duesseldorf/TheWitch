@@ -341,6 +341,7 @@ class Runtime:
         await self.speak_scene(Scene.SCENE_3_INTRO)
 
     async def enter_awaiting_hand(self, change: Transition):
+        self.start_handscan_timeout()
         if change.source.startswith("scene_debug_"):
             self._debug_cooldown_until = time.monotonic() + float(
                 os.environ["WITCH_DEBUG_COOLDOWN_SECONDS"]
