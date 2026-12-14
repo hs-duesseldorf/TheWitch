@@ -387,7 +387,7 @@ class Runtime:
     async def handscan_timeout(self):
         try:
             # Change the number to the seconds the Hand timer should have!
-            await asyncio.sleep(60)
+            await asyncio.sleep(90)
 
             allowed_scenes = {
                 Scene.SCENE_4_AWAITING_HAND,
