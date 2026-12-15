@@ -75,6 +75,9 @@ class SpeechPipeline:
     def stage(self) -> str:
         return self._stage
 
+    def voice_audible(self) -> bool:
+        return self._stage == "tts_stream" and self._player.voice_audible()
+
     def stop_player(self):
         logger.info("Clearing player")
         with suppress(Exception):

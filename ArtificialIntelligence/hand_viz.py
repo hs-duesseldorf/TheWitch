@@ -10,6 +10,8 @@ from shared.events import HandTrigger, Scene
 
 SCAN_DURATION_S = 5.0
 SCAN_RUNNING_MAX = 0.99
+# Glow goes off this long after the scene 7 sentence becomes audible, so it visibly ends while she speaks
+SCAN_RELEASE_DELAY_S = 2.0
 
 RING_RED = "red"
 RING_GREEN = "green"
@@ -35,9 +37,6 @@ HAND_PROMPT_SCENES = frozenset(
     }
 )
 SCANNING_SCENES = frozenset({Scene.SCENE_5_HANDSCAN, Scene.SCENE_6_HAND_DETECTED})
-SCAN_DONE_SCENES = frozenset(
-    {Scene.SCENE_7_HANDSCAN_DONE, Scene.SCENE_8_ANALYSIS, Scene.SCENE_9_OUTRO}
-)
 
 
 class HandVizFrame(msgspec.Struct):
@@ -52,6 +51,7 @@ class HandVizComposer:
     """Turns scene + live hand status into the Unreal hand stage message `ring|scan|points`."""
 
     scan_started_at: float | None = field(default=None)
+    voice_audible_at: float | None = field(default=None)
 
     def compose(
         self,
@@ -59,10 +59,11 @@ class HandVizComposer:
         trigger: HandTrigger,
         points: list[list[float]],
         now: float,
+        voice_audible: bool = False,
     ) -> str:
         hand_ok = trigger is HandTrigger.DETECTED
         ring = self._ring(scene, hand_ok)
-        scan = self._scan(scene, now)
+        scan = self._scan(scene, now, voice_audible)
         point_text = ";".join(f"{x:.4f},{y:.4f}" for x, y in points) if hand_ok else ""
         return f"{ring}|{scan:.3f}|{point_text}"
 
@@ -76,10 +77,16 @@ class HandVizComposer:
             return RING_OFF
         return RING_GREEN if hand_ok else RING_RED
 
-    def _scan(self, scene: Scene, now: float) -> float:
-        if scene in SCAN_DONE_SCENES:
+    def _scan(self, scene: Scene, now: float, voice_audible: bool) -> float:
+        # Scene 7 starts before its sentence is audible (LLM, TTS, prebuffer, speaker delay): stay charged until
+        # "nimm deine Hand raus" is heard, then off, so a hand pulled out leaves no orange blocks
+        if scene is Scene.SCENE_7_HANDSCAN_DONE:
             self.scan_started_at = None
-            return 1.0
+            if voice_audible and self.voice_audible_at is None:
+                self.voice_audible_at = now
+            released = self.voice_audible_at is not None and now - self.voice_audible_at >= SCAN_RELEASE_DELAY_S
+            return 0.0 if released else 1.0
+        self.voice_audible_at = None
         if scene not in SCANNING_SCENES:
             self.scan_started_at = None
             return 0.0

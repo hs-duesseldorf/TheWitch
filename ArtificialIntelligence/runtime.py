@@ -227,8 +227,13 @@ class Runtime:
             await self.websocket_server.broadcast(clean_fog_mask(message), path="/ws/ai-3d-handviz", warn_if_dropped=False)
             return
         frame = msgspec.json.decode(message, type=HandVizFrame)
+        scene = self.state_machine.current_scene
         text = self.hand_viz_composer.compose(
-            self.state_machine.current_scene, frame.trigger, frame.points, time.monotonic()
+            scene,
+            frame.trigger,
+            frame.points,
+            time.monotonic(),
+            voice_audible=self.speech_scene is scene and self.speech_pipeline.voice_audible(),
         )
         await self.websocket_server.broadcast(text, path="/ws/ai-3d-handviz", warn_if_dropped=False)
 
