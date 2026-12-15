@@ -157,6 +157,7 @@ class Runtime:
             Scene.SCENE_7_HANDSCAN_DONE: self.enter_handscan_complete,
             Scene.SCENE_8_ANALYSIS: self.enter_analysis,
             Scene.SCENE_9_OUTRO: self.enter_outro,
+            Scene.SCENE_10_END: self.enter_end,
             Scene.DEBUG_HAND_PULLED_AWAY: self.enter_debug_hand_pulled_away,
             Scene.DEBUG_HAND_TILTED: self.enter_debug_hand_tilted,
             Scene.DEBUG_WRONG_SIDE: self.enter_debug_wrong_side,
@@ -247,6 +248,9 @@ class Runtime:
             await self.handle_hand_event(event)
         else:
             await self.handle_person_event(event)
+
+    async def enter_end(self, _change: Transition):
+        await self.speak_scene(Scene.SCENE_10_END)
 
     async def handle_hand_event(self, event: HandEvent):
         if time.monotonic() < self._debug_cooldown_until:

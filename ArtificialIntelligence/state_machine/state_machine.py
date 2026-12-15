@@ -80,6 +80,9 @@ STATES = [
         max_tokens=240
     ),
     State(Scene.SCENE_9_OUTRO, "Outro", temperature=0.28, max_tokens=70),
+    State(Scene.SCENE_10_END, "End", 
+    #auto_trigger="scene_10_end_done"
+    ),
     State(Scene.DEBUG_HAND_PULLED_AWAY, "Debug: hand pulled away", max_tokens=45),
     State(Scene.DEBUG_HAND_TILTED, "Debug: hand tilted", temperature=0.5, max_tokens=50),
     State(Scene.DEBUG_WRONG_SIDE, "Debug: back of hand", temperature=0.7, max_tokens=45),
@@ -108,7 +111,14 @@ TRANSITIONS = [
         Scene.SCENE_2_SEATED.value,
     ),
     Transition(
-        PersonTrigger.ABSENT.value, Scene.SCENE_9_OUTRO.value, Scene.SCENE_0_IDLE.value
+        "person_absent",
+        Scene.SCENE_9_OUTRO.value,
+        Scene.SCENE_10_END.value,
+    ),
+    Transition(
+        "person_absent",
+        Scene.SCENE_10_END.value,
+        Scene.SCENE_0_IDLE.value,
     ),
     Transition(
         HandTrigger.DETECTED.value,

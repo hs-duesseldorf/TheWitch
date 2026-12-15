@@ -48,6 +48,7 @@ class Scene(str, Enum):
     SCENE_7_HANDSCAN_DONE = "scene_7_handscan_done"
     SCENE_8_ANALYSIS = "scene_8_analysis"
     SCENE_9_OUTRO = "scene_9_outro"
+    SCENE_10_END = "scene_10_end"
 
 
 # The following Events contain the necessary Information needed for further processes triggered by them
