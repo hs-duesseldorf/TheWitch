@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import asyncio
 import logging
 import os
@@ -69,6 +70,7 @@ class Runtime:
     def __init__(self):
         # Counts open manual debug ui websites
         self.manual_debug_clients = 0
+        self._fallback_element: str | None = None
         self.websocket_server = WebSocketServer(
             host="0.0.0.0",
             port=int(os.environ["WITCH_AI_PORT"]),
@@ -124,6 +126,7 @@ class Runtime:
         self.pending_unreal_ack: PendingUnrealAck | None = None
         self.queued_speech: SpeechRequest | None = None
         self.speech_task: asyncio.Task[None] | None = None
+        self.handscan_timeout_task: asyncio.Task[None] | None = None
         self.speech_loop: asyncio.AbstractEventLoop | None = None
         self.speech_scene: Scene | None = None
         self.analysis_started = False
@@ -270,6 +273,9 @@ class Runtime:
             await self.trigger_state(event.trigger.value, cancel_speech=True)
 
         if scene is Scene.SCENE_6_HAND_DETECTED:
+            if event.trigger is HandTrigger.DETECTED:
+                await self.cancel_handscan_timeout()
+
             await self.trigger_state(event.trigger.value, cancel_speech=True)
 
     async def handle_person_event(self, event: PersonEvent):
@@ -340,12 +346,14 @@ class Runtime:
         await self.speak_scene(Scene.SCENE_3_INTRO)
 
     async def enter_awaiting_hand(self, change: Transition):
+        self.start_handscan_timeout()
         if change.source.startswith("scene_debug_"):
             self._debug_cooldown_until = time.monotonic() + float(
                 os.environ["WITCH_DEBUG_COOLDOWN_SECONDS"]
             )
 
     async def enter_handscan(self, _change: Transition):
+        self.start_handscan_timeout()
         self._clear_hand_selection()
         if not self.analysis_started:
             self.analysis_started = True
@@ -357,11 +365,102 @@ class Runtime:
                 logger.error("Failed to send analysis started event: %s", exc)
         await self.speak_scene(Scene.SCENE_5_HANDSCAN)
 
+    def start_handscan_timeout(self):
+        # Do not restart the timer when returning from a debug scene.
+        if (
+            self.handscan_timeout_task is None
+            or self.handscan_timeout_task.done()
+        ):
+            logger.info("Starting 60-second handscan fallback timer")
+            self.handscan_timeout_task = asyncio.create_task(
+                self.handscan_timeout()
+            )
+
+    async def cancel_handscan_timeout(self):
+        task = self.handscan_timeout_task
+        self.handscan_timeout_task = None
+
+        if task is None or task.done():
+            return
+
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+        logger.info("Handscan fallback timer cancelled")
+
+    async def handscan_timeout(self):
+        try:
+            # Change the number to the seconds the Hand timer should have!
+            await asyncio.sleep(90)
+
+            allowed_scenes = {
+                Scene.SCENE_4_AWAITING_HAND,
+                Scene.SCENE_5_HANDSCAN,
+                Scene.SCENE_6_HAND_DETECTED,
+                Scene.DEBUG_HAND_PULLED_AWAY,
+                Scene.DEBUG_HAND_TILTED,
+                Scene.DEBUG_WRONG_SIDE,
+                Scene.DEBUG_NOT_FULLY_IN_VIEW,
+            }
+
+            current_scene = self.state_machine.current_scene
+
+            if current_scene not in allowed_scenes:
+                logger.info(
+                    "Handscan timeout expired, but current scene is %s",
+                    current_scene.value,
+                )
+                return
+
+            logger.warning(
+                "Handscan timeout reached after 60 seconds"
+            )
+
+            # Stop the previous scene's speech before starting the fallback.
+            await self.cancel_speech()
+
+            # A valid detection may have arrived while speech was cancelled.
+            current_scene = self.state_machine.current_scene
+            if current_scene not in allowed_scenes:
+                return
+            
+            elements = ["holz", "feuer", "erde", "metall", "wasser"]
+            element = random.choice(elements)
+            self._fallback_element = element
+
+            logger.info(
+                "Starting fallback analysis with random element: %s",
+                element,
+            )
+
+            self._accepted_hand_event = None
+            self._debug_return_state = None
+
+            await self.trigger_state(
+                "handscan_timeout",
+                cancel_speech=True,
+            )
+
+        except asyncio.CancelledError:
+            raise
+
+        finally:
+            if self.handscan_timeout_task is asyncio.current_task():
+                self.handscan_timeout_task = None
+
     async def enter_handscan_complete(self, _change: Transition):
         await self.speak_scene(Scene.SCENE_7_HANDSCAN_DONE)
 
     async def enter_analysis(self, _change: Transition):
-        prompt = self.hand_analyzer.build_prompt(self._accepted_hand_event)
+        if self._fallback_element is not None:
+            prompt = self.hand_analyzer.build_prompt_for_element(
+                self._fallback_element
+            )
+            self._fallback_element = None
+        else:
+            prompt = self.hand_analyzer.build_prompt(self._accepted_hand_event)
+
         if prompt is None:
             prompt = (
                 self.scene_prompt_builder.build_prompt(Scene.SCENE_8_ANALYSIS) or ""
@@ -417,10 +516,38 @@ class Runtime:
 
     async def run_speech(self, request: SpeechRequest):
         scene = request.scene
+
         try:
+            print("[DEBUG] run_speech() was called", flush=True)
+            print(f"[DEBUG] Speech scene: {scene}", flush=True)
+
             text = request.content
-            text = await self.speech_pipeline.generate_text(text)
+            temperature = self.state_machine.get_temperature(scene)
+            max_tokens = self.state_machine.get_max_tokens(scene)
+
+            print(
+                f"[DEBUG] Sending text to LLM: "
+                f"temperature={temperature}, max_tokens={max_tokens}",
+                flush=True,
+            )
+
+            logger.info(
+                "Generating speech for scene %s with temperature %.2f",
+                scene.value,
+                temperature,
+            )
+
+            text = await self.speech_pipeline.generate_text(
+                text,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+
+            print(f"[DEBUG] LLM returned: {text!r}", flush=True)
+
             text = normalize_llm_text(text)
+            self.scene_prompt_builder.remember_output(scene, text)
+
             await self.emit_ai3d_event(
                 SceneCommandEvent(
                     scene=scene,
@@ -429,30 +556,56 @@ class Runtime:
                     text=text,
                 )
             )
+
             if scene is Scene.SCENE_8_ANALYSIS:
-                await self.emit_ai3d_event(AnalysisResultEvent(text=text, scene=scene))
-            await self.speech_pipeline.play_text(text, effects=request.effects)
+                await self.emit_ai3d_event(
+                    AnalysisResultEvent(text=text, scene=scene)
+                )
+
+            await self.speech_pipeline.play_text(
+                text,
+                effects=request.effects,
+            )
+
             await self.advance_scene_after_speech(scene)
+
         except asyncio.CancelledError:
             raise
+
         except Exception as exc:
+            logger.exception(
+                "Speech failed for scene %s: %s",
+                scene.value,
+                exc,
+            )
+
             try:
                 await self.emit_ai3d_event(
-                    ErrorEvent(message=f"Speech failed for {scene.value}: {exc}")
+                    ErrorEvent(
+                        message=f"Speech failed for {scene.value}: {exc}"
+                    )
                 )
             except Exception as inner:
-                logger.error("Failed to send error event to Unreal: %s", inner)
+                logger.error(
+                    "Failed to send error event to Unreal: %s",
+                    inner,
+                )
+
             if self.state_machine.state == scene.value:
                 await asyncio.sleep(2)
                 await self.speak_scene(scene)
+
         finally:
             if self.speech_task is asyncio.current_task():
                 self.speech_task = None
                 self.speech_loop = None
+
             if self.speech_scene == scene:
                 self.speech_scene = None
+
             queued = self.queued_speech
             self.queued_speech = None
+
             if queued is not None:
                 with suppress(RuntimeError):
                     await self.start_speech(queued)
@@ -531,6 +684,11 @@ class Runtime:
         return self.state
 
     def reset_cycle_state(self):
+        if self.handscan_timeout_task is not None:
+            self.handscan_timeout_task.cancel()
+            self.handscan_timeout_task = None
+
+        self._fallback_element = None
         self._accepted_hand_event = None
         self._clear_hand_selection()
         self.pending_unreal_ack = None
