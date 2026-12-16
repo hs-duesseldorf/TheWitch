@@ -208,7 +208,7 @@ def main() -> int:
         nargs="*",
         help="services: ai, ip, llm, tts, tts-design",
     )
-    parser.add_argument("--build", action="store_true", help="create venvs and install requirements before starting")
+    parser.add_argument("--build", action="store_true", help="only create venvs and install requirements, do not start")
     args = parser.parse_args()
     os.environ["UV_CACHE_DIR"] = str(UV_CACHE_DIR)
 
@@ -226,6 +226,8 @@ def main() -> int:
     for service in services:
         if service.venv is not None:
             ensure_service(service, uv)
+    if args.build:
+        return 0
 
     env = os.environ | {"PYTHONUNBUFFERED": "1"}
     processes: list[tuple[Service, subprocess.Popen[str]]] = []

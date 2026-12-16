@@ -235,6 +235,18 @@ class AudioPlayer:
     def prebuffer_seconds(self) -> float:
         return self._prebuffer_seconds
 
+    # True once the current generation is audible: speakers only after their leading silence (speaker delay)
+    def voice_audible(self) -> bool:
+        speakers = [output for output in self._outputs if not output.is_virtual_cable] or self._outputs
+        now = time.perf_counter()
+        for output in speakers:
+            with output.lock:
+                started_at = output.playback_started_at
+            delay = 0.0 if output.is_virtual_cable else self._speaker_delay_seconds
+            if started_at is not None and now >= started_at + delay:
+                return True
+        return False
+
     # Starts a new playback generation
     # Clears any previously queued audio and prepares every output device for receiving new audio data.
     def begin(self):

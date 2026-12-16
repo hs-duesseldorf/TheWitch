@@ -2,6 +2,7 @@ aiohttp
 fastapi
 msgspec
 numpy
+opencv-python-headless
 ollama
 httpx<1
 python-dotenv
